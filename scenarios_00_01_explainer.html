@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scenario 00 與 01：代理人自己行動 vs 代表使用者行動</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f4fa;
+      --text: #182230;
+      --text-muted: #4b5a6e;
+      --border: #d7e0ec;
+      --primary: #1d4ed8;
+      --primary-soft: #e8f0fe;
+      --accent: #0f766e;
+      --accent-soft: #e6f6f4;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --shadow: 0 6px 20px rgba(24, 34, 48, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 16px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, #0f172a, #1d4ed8 60%, #0f766e);
+      color: #ffffff;
+      padding: 28px 24px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(21px, 3.8vw, 31px);
+      line-height: 1.3;
+    }
+
+    header.hero p {
+      margin: 0;
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.94);
+      max-width: 740px;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 21px;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0 0 10px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .lead-box {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .compare-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: var(--surface-alt);
+    }
+
+    .compare-item.s00 {
+      background: #f3f7ff;
+      border-color: #bfd4fb;
+    }
+
+    .compare-item.s01 {
+      background: #f2fbf8;
+      border-color: #b7e4d8;
+    }
+
+    .compare-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .s00 .compare-tag {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .s01 .compare-tag {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .diagram-wrap {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      min-width: 660px;
+      height: auto;
+    }
+
+    .diagram-note {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Accordion */
+    .details-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button.ghost-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 40px;
+    }
+
+    button.ghost-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .accordion-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    details.topic-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    details.topic-item[open] {
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.08);
+    }
+
+    details.topic-item summary {
+      list-style: none;
+      padding: 14px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 48px;
+      background: var(--surface);
+    }
+
+    details.topic-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.topic-item summary::after {
+      content: "＋";
+      font-size: 18px;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    details.topic-item[open] summary::after {
+      content: "－";
+    }
+
+    .topic-body {
+      padding: 12px 16px 16px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--surface-alt);
+    }
+
+    .topic-body strong {
+      color: var(--text);
+    }
+
+    .term-chip {
+      display: inline-block;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 7px;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    /* Simulator */
+    .sim-notice {
+      background: var(--warn-soft);
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .sim-controls {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .control-group label.group-title {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .control-help {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .segmented.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 46px;
+      text-align: center;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      height: 28px;
+      cursor: pointer;
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .range-val {
+      min-width: 96px;
+      text-align: right;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--primary);
+    }
+
+    .toggle-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .check-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .check-card input {
+      margin-top: 4px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .check-card.disabled {
+      opacity: 0.55;
+    }
+
+    .check-title {
+      font-weight: 700;
+      font-size: 14px;
+      display: block;
+    }
+
+    .check-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .sim-results {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--surface);
+      display: grid;
+      gap: 14px;
+    }
+
+    .risk-banner {
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .risk-banner.low {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .risk-banner.mid {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .risk-banner.high {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .risk-score {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 12px;
+      background: #e5ebf3;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .metric-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .metric-unit {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .token-preview {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      margin: 0;
+    }
+
+    .token-caption {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .summary-advice {
+      background: var(--primary-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .rules-box {
+      margin-top: 18px;
+      border-top: 1px dashed var(--border);
+      padding-top: 16px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .rules-box ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    .rules-box li {
+      margin-bottom: 8px;
+    }
+
+    code.formula {
+      background: var(--surface-alt);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .compare-grid,
+      .sim-layout,
+      .metric-grid,
+      .segmented,
+      .segmented.three {
+        grid-template-columns: 1fr;
+      }
+
+      header.hero {
+        padding: 22px 18px;
+      }
+
+      section.card {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <span class="badge">Scenario 00 ＋ Scenario 01・初學者互動指南</span>
+      <h1>代理人為誰工作？代表自己 vs 代表使用者</h1>
+      <p>
+        代理人有時在半夜自己跑排程，有時幫人類查看私人行事曆。<br>
+        這兩種情境的身分設計完全不同。<br>
+        這個網頁用圖解和模擬器帶你一次看懂。
+      </p>
+    </header>
+
+    <!-- 1. 核心概念白話說明 -->
+    <section class="card" aria-labelledby="concept-heading">
+      <h2 id="concept-heading">1. 核心概念：分清「誰在問」與「看誰的資料」</h2>
+      <div class="lead-box">
+        <p>在 <strong>OAuth for Agents</strong> 裡，授權系統要先分清楚一件事。</p>
+        <p><strong>情境 00（Agent as Itself）：</strong>現場沒有使用者，代理人只代表「它自己」。</p>
+        <p><strong>情境 01（Acting for a Person）：</strong>有<strong>使用者</strong>在場，代理人代表「這位使用者」。</p>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-item s00">
+          <span class="compare-tag">Scenario 00・沒有使用者在場</span>
+          <h3>代理人以自身身分執行</h3>
+          <p><strong>例子：</strong>代理人每天早上六點讀取公司客服工單並寫摘要。</p>
+          <p>代理人用自己的私鑰簽名，向<strong>授權系統</strong>申請臨時通行證。</p>
+          <p>臨時通行證的主體（`sub`）寫著代理人自己的名稱。</p>
+          <p>代理人不需要人類按同意按鈕。</p>
+        </div>
+        <div class="compare-item s01">
+          <span class="compare-tag">Scenario 01・有使用者在場</span>
+          <h3>代理人代表一位使用者</h3>
+          <p><strong>例子：</strong>使用者請私人助理代理人查看今天的行事曆。</p>
+          <p>使用者必須先在授權系統畫面上按下同意。</p>
+          <p>臨時通行證同時寫著兩件事：誰是程式（`client_id`），誰是資料主人（`sub`）。</p>
+          <p>代理人只能讀這位使用者的資料，不能碰別人的資料。</p>
+        </div>
+      </div>
+
+      <div class="diagram-wrap" aria-label="Scenario 00 與 Scenario 01 對照圖">
+        <svg viewBox="0 0 840 315" role="img" aria-labelledby="svg-title">
+          <title id="svg-title">Scenario 00 與 Scenario 01 授權對照圖</title>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+            </marker>
+          </defs>
+
+          <!-- Top Lane: Scenario 00 -->
+          <rect x="14" y="14" width="812" height="132" rx="12" fill="#f8faff" stroke="#bfdbfe" stroke-width="1.8" />
+          <text x="30" y="38" font-size="13" font-weight="800" fill="#1d4ed8">Scenario 00：代理人自己執行（無使用者）</text>
+
+          <rect x="30" y="54" width="142" height="68" rx="10" fill="#e2e8f0" stroke="#64748b" stroke-width="2" />
+          <text x="101" y="83" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">排程觸發</text>
+          <text x="101" y="103" text-anchor="middle" font-size="12" fill="#475569">（早上 6:00 啟動）</text>
+
+          <rect x="234" y="54" width="152" height="68" rx="10" fill="#dbeafe" stroke="#3b82f6" stroke-width="2" />
+          <text x="310" y="83" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">代理人</text>
+          <text x="310" y="103" text-anchor="middle" font-size="12" fill="#1e40af">（私鑰簽名證明自己）</text>
+
+          <rect x="448" y="54" width="160" height="68" rx="10" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2" />
+          <text x="528" y="83" text-anchor="middle" font-size="14" font-weight="700" fill="#4c1d95">授權系統</text>
+          <text x="528" y="103" text-anchor="middle" font-size="12" fill="#5b21b6">（sub = 代理人自己）</text>
+
+          <rect x="668" y="54" width="142" height="68" rx="10" fill="#ffedd5" stroke="#f97316" stroke-width="2" />
+          <text x="739" y="83" text-anchor="middle" font-size="14" font-weight="700" fill="#7c2d12">客服工單服務</text>
+          <text x="739" y="103" text-anchor="middle" font-size="12" fill="#9a3412">（系統層資料）</text>
+
+          <line x1="172" y1="88" x2="230" y2="88" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+          <line x1="386" y1="88" x2="444" y2="88" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+          <line x1="608" y1="88" x2="664" y2="88" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arrow)" />
+          <text x="415" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">換證</text>
+          <text x="636" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">持證</text>
+
+          <!-- Bottom Lane: Scenario 01 -->
+          <rect x="14" y="164" width="812" height="138" rx="12" fill="#f3fcf8" stroke="#a7f3d0" stroke-width="1.8" />
+          <text x="30" y="188" font-size="13" font-weight="800" fill="#0f766e">Scenario 01：代理人代表使用者（有人類在場）</text>
+
+          <rect x="30" y="204" width="142" height="72" rx="10" fill="#dcfce7" stroke="#22c55e" stroke-width="2" />
+          <text x="101" y="233" text-anchor="middle" font-size="15" font-weight="700" fill="#14532d">使用者</text>
+          <text x="101" y="253" text-anchor="middle" font-size="12" fill="#166534">（資料主人・按同意）</text>
+
+          <rect x="234" y="204" width="152" height="72" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2" />
+          <text x="310" y="233" text-anchor="middle" font-size="15" font-weight="700" fill="#14532d">代理人</text>
+          <text x="310" y="253" text-anchor="middle" font-size="12" fill="#166534">（client_id = 助理程式）</text>
+
+          <rect x="448" y="204" width="160" height="72" rx="10" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2" />
+          <text x="528" y="230" text-anchor="middle" font-size="14" font-weight="700" fill="#4c1d95">授權系統</text>
+          <text x="528" y="249" text-anchor="middle" font-size="11.5" fill="#5b21b6">（sub = 使用者</text>
+          <text x="528" y="264" text-anchor="middle" font-size="11.5" fill="#5b21b6">+ client_id = 代理人）</text>
+
+          <rect x="668" y="204" width="142" height="72" rx="10" fill="#ffedd5" stroke="#f97316" stroke-width="2" />
+          <text x="739" y="233" text-anchor="middle" font-size="14" font-weight="700" fill="#7c2d12">行事曆服務</text>
+          <text x="739" y="253" text-anchor="middle" font-size="12" fill="#9a3412">（只給該使用者的資料）</text>
+
+          <line x1="172" y1="240" x2="230" y2="240" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+          <line x1="386" y1="240" x2="444" y2="240" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+          <line x1="608" y1="240" x2="664" y2="240" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrow)" />
+          <text x="201" y="230" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">請託</text>
+          <text x="415" y="230" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">同意後換證</text>
+          <text x="636" y="230" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">持證</text>
+        </svg>
+        <p class="diagram-note">
+          上排呈現 Scenario 00（主體只有代理人自己）；下排呈現 Scenario 01（同時標記使用者與代理人）。兩者為平行情境，沒有先後順序。
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. 可點開查看的段落說明 -->
+    <section class="card" aria-labelledby="details-heading">
+      <div class="details-toolbar">
+        <h2 id="details-heading" style="margin: 0;">2. 點開查看細節</h2>
+        <div class="btn-row">
+          <button type="button" class="ghost-btn" id="expandAllBtn">全部展開</button>
+          <button type="button" class="ghost-btn" id="collapseAllBtn">全部收合</button>
+        </div>
+      </div>
+
+      <div class="accordion-list" id="accordionList">
+        <details class="topic-item" open>
+          <summary>怎麼判斷該用 Scenario 00 還是 Scenario 01？</summary>
+          <div class="topic-body">
+            <p>請先問一個問題：「這個任務在碰誰的資料？」</p>
+            <p>如果代理人讀取系統公開報告，不代表特定人，就用 <strong>Scenario 00</strong>。</p>
+            <p>如果代理人讀取某位同事的行事曆或信箱，就用 <strong>Scenario 01</strong>。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>為什麼每個請求要同時回答「哪個程式」與「誰的資料」？</summary>
+          <div class="topic-body">
+            <span class="term-chip">Scenario 01 重點：`sub` 與 `client_id` 分離</span>
+            <p>外部服務收到請求時，需要同時確認兩件事。</p>
+            <p>第一，這次是哪一個軟體（`client_id`）送出請求。</p>
+            <p>第二，這次允許它讀取哪一位使用者（`sub`）的資料。</p>
+            <p>分開記錄這兩個欄位，稽核紀錄才能看清「誰透過哪個代理人」做了什麼。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>反模式警告：為什麼不能給代理人管理員權限，再自己填 `user_id`？</summary>
+          <div class="topic-body">
+            <span class="term-chip">高風險反模式：由 AI 模型決定要查誰的資料</span>
+            <p>有些開發者為了省事，給代理人一組能看全公司資料的管理員帳號。</p>
+            <p>接著，開發者讓 AI 模型在網址參數自己寫上 `user_id`。</p>
+            <p>可是，AI 模型會讀取外部的自然語言，很容易被惡意文字欺騙。</p>
+            <p>如果惡意文字誘騙代理人把 `user_id` 改成別人的編號，全公司的資料就會外洩。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>Scenario 00 為什麼不該用環境變數裡的 API Key？</summary>
+          <div class="topic-body">
+            <span class="term-chip">Scenario 00 標準：Client Credentials + 私鑰簽名</span>
+            <p>排程代理人會讀入外部客服工單或日誌內容。</p>
+            <p>如果工單藏著惡意文字，代理人可能把環境變數裡的長期密鑰寫進紀錄檔。</p>
+            <p>改用 OAuth 的「私鑰簽名」後，代理人不用傳送靜態密碼，只用私鑰簽出短效證明。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>Scenario 01 的代理人怎麼安全拿到使用者的同意？</summary>
+          <div class="topic-body">
+            <span class="term-chip">Scenario 01 標準：Authorization Code + PKCE</span>
+            <p>在 Scenario 01 中，代理人就像一個第三方應用程式。</p>
+            <p>代理人引導使用者打開授權系統的同意畫面，並使用 <strong>PKCE</strong> 防止授權碼被半路攔截。</p>
+            <p>同意畫面上會明確顯示代理人的名稱與要求的權限範圍。</p>
+            <p>使用者按下同意後，即使之後後悔，也能隨時去後台撤銷這個代理人的權限。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>兩個情境共通的三道保護鎖是什麼？</summary>
+          <div class="topic-body">
+            <span class="term-chip">共同防線：DPoP + aud + 短效期</span>
+            <p><strong>第一道鎖（短效期）：</strong>臨時通行證在幾分鐘後就自動失效。</p>
+            <p><strong>第二道鎖（`aud` 對象限制）：</strong>寫明通行證只能呼叫這一個指定服務。</p>
+            <p><strong>第三道鎖（DPoP 金鑰綁定）：</strong>將通行證綁定代理人的私鑰，就算憑證掉進日誌裡，壞人也無法重播。</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 3. 互動模擬元件 -->
+    <section class="card" aria-labelledby="sim-heading">
+      <h2 id="sim-heading">3. 互動模擬：比較 Scenario 00 與 01 的風險與憑證結構</h2>
+      <div class="sim-notice">
+        <strong>注意：</strong>以下數字都是<strong>教學示意數字</strong>。這些數字幫助你比較情境與實作方式。這些數字不是真實系統的統計資料。
+      </div>
+
+      <div class="sim-layout">
+        <!-- Controls -->
+        <div class="sim-controls">
+          <div class="control-group">
+            <label class="group-title">條件 A：選擇運作情境</label>
+            <div class="control-help">切換代理人在沒有人類時工作，或代表特定使用者工作。</div>
+            <div class="segmented" role="group" aria-label="運作情境">
+              <button type="button" class="seg-btn" data-scenario="s00">Scenario 00<br><small>無人排程（自己）</small></button>
+              <button type="button" class="seg-btn active" data-scenario="s01">Scenario 01<br><small>代表一位使用者</small></button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-title">條件 B：授權實作方式</label>
+            <div class="control-help">比較錯誤的省事做法與標準 OAuth 做法。</div>
+            <div class="segmented three" role="group" aria-label="授權實作方式">
+              <button type="button" class="seg-btn" data-impl="anti">反模式做法<br><small>(API Key/代填ID)</small></button>
+              <button type="button" class="seg-btn" data-impl="basic">基本 OAuth<br><small>(無進階綁定)</small></button>
+              <button type="button" class="seg-btn active" data-impl="strict">完整 OAuth<br><small>(含私鑰/PKCE)</small></button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-title" for="usersRange">參數 1：平台總使用者帳號數</label>
+            <div class="control-help">模擬系統裡共有多少位使用者的資料（單位：人）。</div>
+            <div class="range-row">
+              <input type="range" id="usersRange" min="10" max="1000" step="10" value="200">
+              <span class="range-val" id="usersVal">200 人</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-title" for="ttlRange">參數 2：臨時通行證有效時間</label>
+            <div class="control-help">設定臨時通行證過多久自動失效（單位：分鐘）。</div>
+            <div class="range-row">
+              <input type="range" id="ttlRange" min="5" max="120" step="5" value="10">
+              <span class="range-val" id="ttlVal">10 分鐘</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-title">條件 C：進階保護開關</label>
+            <div class="toggle-list">
+              <label class="check-card" id="dpopCard">
+                <input type="checkbox" id="dpopToggle" checked>
+                <span>
+                  <span class="check-title">開啟 DPoP 金鑰綁定（cnf）</span>
+                  <span class="check-desc">偷走憑證但沒有私鑰時，外部服務直接拒絕。</span>
+                </span>
+              </label>
+              <label class="check-card" id="audCard">
+                <input type="checkbox" id="audToggle" checked>
+                <span>
+                  <span class="check-title">限制指定服務（aud）與最小權限（scope）</span>
+                  <span class="check-desc">限定憑證只能讀一個目標服務，不能跨去別的服務。</span>
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div class="sim-results" aria-live="polite">
+          <div class="risk-banner low" id="riskBanner">
+            <div>
+              <div style="font-size: 13px; font-weight: 700;">單次外洩示意風險等級</div>
+              <div style="font-size: 20px; font-weight: 800;" id="riskLabel">低風險</div>
+            </div>
+            <div class="risk-score" id="riskScore">6 <span style="font-size: 14px; font-weight: 600;">/ 100 分</span></div>
+          </div>
+
+          <div class="meter-track" aria-hidden="true">
+            <div class="meter-fill" id="riskMeter"></div>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric-box">
+              <div class="metric-label">單次意外可波及使用者</div>
+              <div class="metric-value"><span id="affectedUsers">1</span> <span class="metric-unit">人</span></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">外洩憑證可用時間</div>
+              <div class="metric-value"><span id="usableMinutes">0</span> <span class="metric-unit">分鐘</span></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">身分表達方式</div>
+              <div class="metric-value" id="identityModeText" style="font-size: 16px;">使用者 + 代理人雙重身分</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">重播與跨人存取防禦</div>
+              <div class="metric-value" id="defenseText" style="font-size: 16px;">強（DPoP + sub 鎖定）</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="token-caption">即時預覽：外部服務收到的憑證內容</div>
+            <pre class="token-preview" id="tokenPreview"></pre>
+          </div>
+
+          <div class="summary-advice" id="adviceBox">
+            目前設定很安全。憑證同時標明使用者與代理人，並鎖定單一服務與 DPoP 金鑰，不會連累其他使用者。
+          </div>
+        </div>
+      </div>
+
+      <div class="rules-box">
+        <strong>參數意義、結果單位、計算規則與簡化假設：</strong>
+        <ul>
+          <li>
+            <strong>結果單位：</strong>
+            可波及使用者的單位是「人」。憑證可用時間的單位是「分鐘」。示意風險分數從 0 到 100 分，沒有物理單位。
+          </li>
+          <li>
+            <strong>可波及使用者數規則：</strong>
+            選「反模式做法」時（不論 Scenario 00 的萬能密鑰或 Scenario 01 的管理員代填 `user_id`），簡化假設缺乏個人授權隔離，因此可波及人數等於「平台總使用者帳號數」。在 OAuth 模式下，Scenario 00 只讀系統層資料，波及使用者固定是 0 人；Scenario 01 由 `sub` 嚴格鎖定在單一同意者，波及使用者固定是 1 人。
+          </li>
+          <li>
+            <strong>外洩憑證可用時間規則：</strong>
+            選「反模式做法」時，我們簡化假設人工發現並更換密鑰需要 1440 分鐘。選 OAuth 且開啟「DPoP 金鑰綁定」時，壞人沒有私鑰無法重播，可用時間是 0 分鐘。未開啟 DPoP 時，可用時間等於你設定的「臨時通行證有效時間」。
+          </li>
+          <li>
+            <strong>示意風險分數計算規則：</strong>
+            <ul>
+              <li>反模式做法：<code class="formula">min(100, 四捨五入(70 + min(25, 總使用者數 / 40) + 未限aud加5))</code>。</li>
+              <li>基本 OAuth：<code class="formula">min(100, 四捨五入(25 + (效期 / 120) × 25 + 缺DPoP加18 + 未限aud加15))</code>。</li>
+              <li>完整 OAuth：<code class="formula">min(100, 四捨五入(6 + (效期 / 120) × (開DPoP用4，否則18) + 缺DPoP加16 + 未限aud加14))</code>。</li>
+              <li>分級標準：0 到 24 分是低風險；25 到 54 分是中風險；55 到 100 分是高風險。</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      本頁面是單一 HTML 檔案。所有計算都在你的瀏覽器本機執行。本頁面不會傳送資料到外部伺服器。
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const state = {
+        scenario: "s01",
+        impl: "strict",
+        users: 200,
+        ttlMinutes: 10,
+        hasDpop: true,
+        hasAud: true
+      };
+
+      const scenarioButtons = document.querySelectorAll("[data-scenario]");
+      const implButtons = document.querySelectorAll("[data-impl]");
+      const usersRange = document.getElementById("usersRange");
+      const usersVal = document.getElementById("usersVal");
+      const ttlRange = document.getElementById("ttlRange");
+      const ttlVal = document.getElementById("ttlVal");
+
+      const dpopCard = document.getElementById("dpopCard");
+      const dpopToggle = document.getElementById("dpopToggle");
+      const audToggle = document.getElementById("audToggle");
+
+      const riskBanner = document.getElementById("riskBanner");
+      const riskLabel = document.getElementById("riskLabel");
+      const riskScore = document.getElementById("riskScore");
+      const riskMeter = document.getElementById("riskMeter");
+      const affectedUsersEl = document.getElementById("affectedUsers");
+      const usableMinutesEl = document.getElementById("usableMinutes");
+      const identityModeText = document.getElementById("identityModeText");
+      const defenseText = document.getElementById("defenseText");
+      const tokenPreview = document.getElementById("tokenPreview");
+      const adviceBox = document.getElementById("adviceBox");
+
+      function updateSimulator() {
+        usersVal.textContent = state.users + " 人";
+
+        let affectedUsers = 1;
+        let usableMinutes = 0;
+        let score = 0;
+
+        if (state.impl === "anti") {
+          ttlRange.disabled = true;
+          ttlVal.textContent = "不會自動失效";
+          dpopToggle.disabled = true;
+          dpopCard.classList.add("disabled");
+
+          affectedUsers = state.users;
+          usableMinutes = 1440;
+          score = Math.min(
+            100,
+            Math.round(70 + Math.min(25, state.users / 40) + (state.hasAud ? 0 : 5))
+          );
+
+          if (state.scenario === "s00") {
+            identityModeText.textContent = "無分級（靜態萬能 API Key）";
+            defenseText.textContent = "弱（易進日誌、全系統風險）";
+            tokenPreview.textContent =
+              "// 反模式：無結構化身分\nAuthorization: Bearer static_api_key_never_expires";
+          } else {
+            identityModeText.textContent = "僅管理員身分 + AI 代填 user_id";
+            defenseText.textContent = "極弱（AI 被騙就會跨人偷看）";
+            tokenPreview.textContent =
+              "// 反模式：管理員代填參數\nAuthorization: Bearer admin_token\nGET /calendar?user_id=被誘導修改的編號";
+          }
+        } else {
+          ttlRange.disabled = false;
+          ttlVal.textContent = state.ttlMinutes + " 分鐘";
+          dpopToggle.disabled = false;
+          dpopCard.classList.remove("disabled");
+
+          affectedUsers = state.scenario === "s00" ? 0 : 1;
+          usableMinutes = state.hasDpop ? 0 : state.ttlMinutes;
+
+          if (state.impl === "basic") {
+            score = Math.min(
+              100,
+              Math.round(
+                25 +
+                  (state.ttlMinutes / 120) * 25 +
+                  (state.hasDpop ? 0 : 18) +
+                  (state.hasAud ? 0 : 15)
+              )
+            );
+          } else {
+            const ttlWeight = state.hasDpop ? 4 : 18;
+            score = Math.min(
+              100,
+              Math.round(
+                6 +
+                  (state.ttlMinutes / 120) * ttlWeight +
+                  (state.hasDpop ? 0 : 16) +
+                  (state.hasAud ? 0 : 14)
+              )
+            );
+          }
+
+          if (state.scenario === "s00") {
+            identityModeText.textContent = "只有代理人自己（sub = 代理人）";
+            defenseText.textContent = state.hasDpop ? "強（DPoP 擋下重播）" : "中（效期內可重播）";
+            const tokenObj = {
+              sub: "agent:ticket-summarizer",
+              scope: state.hasAud ? "tickets.read" : "all.read_write",
+              aud: state.hasAud ? "https://tickets.example.com/" : "未限制（多個服務）"
+            };
+            if (state.hasDpop) {
+              tokenObj.cnf = { jkt: "0ZcOCORZ...DPoP金鑰" };
+            }
+            tokenPreview.textContent = JSON.stringify(tokenObj, null, 2);
+          } else {
+            identityModeText.textContent = "使用者 + 代理人雙重身分";
+            defenseText.textContent = state.hasDpop ? "強（DPoP + sub 鎖定）" : "中（鎖定單人，效期內可重播）";
+            const tokenObj = {
+              sub: "user:9f3c21",
+              client_id: "calendar-agent",
+              scope: state.hasAud ? "calendar.read" : "full_account",
+              aud: state.hasAud ? "https://cal.example.com/" : "未限制（多個服務）"
+            };
+            if (state.hasDpop) {
+              tokenObj.cnf = { jkt: "0ZcOCORZ...DPoP金鑰" };
+            }
+            tokenPreview.textContent = JSON.stringify(tokenObj, null, 2);
+          }
+        }
+
+        affectedUsersEl.textContent = String(affectedUsers);
+        usableMinutesEl.textContent = String(usableMinutes);
+        riskScore.innerHTML = score + ' <span style="font-size: 14px; font-weight: 600;">/ 100 分</span>';
+        riskMeter.style.width = Math.max(4, score) + "%";
+
+        riskBanner.classList.remove("low", "mid", "high");
+        if (score <= 24) {
+          riskBanner.classList.add("low");
+          riskLabel.textContent = "低風險";
+          riskMeter.style.backgroundColor = "#15803d";
+        } else if (score <= 54) {
+          riskBanner.classList.add("mid");
+          riskLabel.textContent = "中風險";
+          riskMeter.style.backgroundColor = "#d97706";
+        } else {
+          riskBanner.classList.add("high");
+          riskLabel.textContent = "高風險";
+          riskMeter.style.backgroundColor = "#b91c1c";
+        }
+
+        if (state.impl === "anti") {
+          adviceBox.textContent =
+            state.scenario === "s00"
+              ? "目前把萬能 API Key 交給排程代理人。一旦工單裡的惡意文字騙出密鑰，整個系統資料都會暴露。請改用完整 OAuth。"
+              : "目前使用管理員帳號搭配 user_id 參數。只要惡意文字誘騙代理人改寫參數，全部 " +
+                state.users +
+                " 位使用者的資料都會危險。";
+        } else if (score <= 24) {
+          adviceBox.textContent =
+            state.scenario === "s00"
+              ? "目前設定很安全。代理人代表自己工作，不碰個人帳號，而且憑證有 DPoP 與目標服務限制。"
+              : "目前設定很安全。憑證同時標明使用者與代理人，並鎖定單一服務與 DPoP 金鑰，不會連累其他使用者。";
+        } else if (score <= 54) {
+          adviceBox.textContent =
+            "目前屬於中等風險。你可以開啟「DPoP 金鑰綁定」與「限制指定服務」，並切換到「完整 OAuth」，觀察分數下降。";
+        } else {
+          adviceBox.textContent =
+            "目前風險偏高。雖然有使用 OAuth，但缺少 DPoP 綁定與目標服務限制，而且憑證有效時間過長。";
+        }
+      }
+
+      scenarioButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          scenarioButtons.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          state.scenario = btn.getAttribute("data-scenario");
+          updateSimulator();
+        });
+      });
+
+      implButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          implButtons.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          state.impl = btn.getAttribute("data-impl");
+          updateSimulator();
+        });
+      });
+
+      usersRange.addEventListener("input", function () {
+        state.users = parseInt(usersRange.value, 10);
+        updateSimulator();
+      });
+
+      ttlRange.addEventListener("input", function () {
+        state.ttlMinutes = parseInt(ttlRange.value, 10);
+        updateSimulator();
+      });
+
+      dpopToggle.addEventListener("change", function () {
+        state.hasDpop = dpopToggle.checked;
+        updateSimulator();
+      });
+
+      audToggle.addEventListener("change", function () {
+        state.hasAud = audToggle.checked;
+        updateSimulator();
+      });
+
+      const detailsEls = document.querySelectorAll("#accordionList details");
+      document.getElementById("expandAllBtn").addEventListener("click", function () {
+        detailsEls.forEach(function (d) { d.open = true; });
+      });
+      document.getElementById("collapseAllBtn").addEventListener("click", function () {
+        detailsEls.forEach(function (d) { d.open = false; });
+      });
+
+      updateSimulator();
+    })();
+  </script>
+</body>
+</html>

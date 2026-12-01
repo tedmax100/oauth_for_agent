@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scenario 00：代理人以自身身分執行（Agent as Itself）</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f4fa;
+      --text: #182230;
+      --text-muted: #4b5a6e;
+      --border: #d7e0ec;
+      --primary: #1d4ed8;
+      --primary-soft: #e8f0fe;
+      --accent: #0f766e;
+      --accent-soft: #e6f6f4;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --shadow: 0 6px 20px rgba(24, 34, 48, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 16px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, #111827, #1d4ed8 62%, #0f766e);
+      color: #ffffff;
+      padding: 28px 24px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(22px, 3.8vw, 31px);
+      line-height: 1.3;
+    }
+
+    header.hero p {
+      margin: 0;
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.94);
+      max-width: 740px;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 21px;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0 0 10px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .lead-box {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .compare-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: var(--surface-alt);
+    }
+
+    .compare-item.old {
+      background: #fff7f7;
+      border-color: #f3c5c5;
+    }
+
+    .compare-item.new {
+      background: #f2fbf8;
+      border-color: #b7e4d8;
+    }
+
+    .compare-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .old .compare-tag {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .new .compare-tag {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .diagram-wrap {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      min-width: 650px;
+      height: auto;
+    }
+
+    .diagram-note {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Accordion */
+    .details-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button.ghost-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 40px;
+    }
+
+    button.ghost-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .accordion-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    details.topic-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    details.topic-item[open] {
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.08);
+    }
+
+    details.topic-item summary {
+      list-style: none;
+      padding: 14px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 48px;
+      background: var(--surface);
+    }
+
+    details.topic-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.topic-item summary::after {
+      content: "＋";
+      font-size: 18px;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    details.topic-item[open] summary::after {
+      content: "－";
+    }
+
+    .topic-body {
+      padding: 12px 16px 16px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--surface-alt);
+    }
+
+    .topic-body strong {
+      color: var(--text);
+    }
+
+    .term-chip {
+      display: inline-block;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 7px;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    /* Simulator */
+    .sim-notice {
+      background: var(--warn-soft);
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .sim-controls {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .control-group label.group-title {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .control-help {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 48px;
+      text-align: center;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      height: 28px;
+      cursor: pointer;
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .range-val {
+      min-width: 96px;
+      text-align: right;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--primary);
+    }
+
+    .toggle-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .check-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .check-card input {
+      margin-top: 4px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .check-card.disabled {
+      opacity: 0.55;
+    }
+
+    .check-title {
+      font-weight: 700;
+      font-size: 14px;
+      display: block;
+    }
+
+    .check-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .sim-results {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--surface);
+      display: grid;
+      gap: 14px;
+    }
+
+    .risk-banner {
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .risk-banner.low {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .risk-banner.mid {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .risk-banner.high {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .risk-score {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 12px;
+      background: #e5ebf3;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .metric-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .metric-unit {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .summary-advice {
+      background: var(--primary-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .rules-box {
+      margin-top: 18px;
+      border-top: 1px dashed var(--border);
+      padding-top: 16px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .rules-box ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    .rules-box li {
+      margin-bottom: 8px;
+    }
+
+    code.formula {
+      background: var(--surface-alt);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .compare-grid,
+      .sim-layout,
+      .metric-grid,
+      .segmented {
+        grid-template-columns: 1fr;
+      }
+
+      header.hero {
+        padding: 22px 18px;
+      }
+
+      section.card {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <span class="badge">Scenario 00・初學者互動指南</span>
+      <h1>代理人以自身身分執行（Agent as Itself）</h1>
+      <p>
+        當沒有使用者登入時，排程代理人必須自己去工作。<br>
+        代理人不能把長期密鑰留在環境變數裡。<br>
+        它必須用自己的私鑰證明身分，再換取臨時通行證。
+      </p>
+    </header>
+
+    <!-- 1. 核心概念白話說明 -->
+    <section class="card" aria-labelledby="concept-heading">
+      <h2 id="concept-heading">1. 核心概念：不交密碼，改為證明身分</h2>
+      <div class="lead-box">
+        <p><strong>情境設定：</strong>一個<strong>排程代理人</strong>每天早上六點自動醒來。</p>
+        <p>代理人會讀取昨天的客服工單，再寫成每日摘要。</p>
+        <p>當時沒有人類登入，因此代理人代表「它自己」行動。</p>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-item old">
+          <span class="compare-tag">過去做法（風險高）</span>
+          <h3>把長期密鑰寫進環境變數</h3>
+          <p>工程師常把一組<strong>長期密鑰</strong>存進設定檔。</p>
+          <p>這把鑰匙沒有過期時間，也不限制目標服務。</p>
+          <p>可是，代理人會讀取外部的客服工單文字。</p>
+          <p>如果工單藏著惡意文字，代理人可能把密鑰印進紀錄檔。</p>
+        </div>
+        <div class="compare-item new">
+          <span class="compare-tag">OAuth 做法（較安全）</span>
+          <h3>用私鑰簽名換取臨時通行證</h3>
+          <p>代理人不傳送靜態密碼，改用<strong>私鑰</strong>簽出短期證明。</p>
+          <p><strong>授權系統</strong>用公鑰檢查簽名，確認代理人的身分。</p>
+          <p>授權系統發給代理人一張短效的<strong>臨時通行證</strong>。</p>
+          <p>這張臨時通行證還會綁定金鑰並限制目標服務。</p>
+        </div>
+      </div>
+
+      <div class="diagram-wrap" aria-label="Agent as Itself 運作示意圖">
+        <svg viewBox="0 0 840 275" role="img" aria-labelledby="svg-title">
+          <title id="svg-title">代理人以自身身分取得憑證並讀取客服工單圖</title>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+            </marker>
+          </defs>
+
+          <!-- Schedule Trigger -->
+          <rect x="20" y="96" width="136" height="68" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="2" />
+          <text x="88" y="125" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">排程觸發</text>
+          <text x="88" y="147" text-anchor="middle" font-size="12" fill="#475569">（每天早上 6:00）</text>
+
+          <!-- Agent -->
+          <rect x="220" y="96" width="164" height="72" rx="12" fill="#dcfce7" stroke="#22c55e" stroke-width="2" />
+          <text x="302" y="124" text-anchor="middle" font-size="16" font-weight="700" fill="#14532d">代理人</text>
+          <text x="302" y="146" text-anchor="middle" font-size="12" fill="#166534">（自己就是主體・無人類）</text>
+
+          <!-- Auth Server -->
+          <rect x="466" y="22" width="176" height="68" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2" />
+          <text x="554" y="50" text-anchor="middle" font-size="16" font-weight="700" fill="#4c1d95">授權系統</text>
+          <text x="554" y="72" text-anchor="middle" font-size="12" fill="#5b21b6">（驗私鑰簽名・發通行證）</text>
+
+          <!-- Ticket Service -->
+          <rect x="466" y="180" width="176" height="70" rx="12" fill="#ffedd5" stroke="#f97316" stroke-width="2" />
+          <text x="554" y="209" text-anchor="middle" font-size="16" font-weight="700" fill="#7c2d12">客服工單服務</text>
+          <text x="554" y="231" text-anchor="middle" font-size="12" fill="#9a3412">（驗 aud 與 DPoP 證明）</text>
+
+          <!-- Risk Note Box -->
+          <rect x="676" y="180" width="144" height="70" rx="12" fill="#fee2e2" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="5 4" />
+          <text x="748" y="209" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">外部工單風險</text>
+          <text x="748" y="230" text-anchor="middle" font-size="12" fill="#b91c1c">（可能藏惡意文字）</text>
+
+          <!-- Arrows -->
+          <line x1="156" y1="130" x2="216" y2="130" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)" />
+          <text x="186" y="118" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">1. 喚醒</text>
+
+          <line x1="364" y1="96" x2="462" y2="56" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)" />
+          <text x="394" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b" transform="rotate(-22 394 62)">2. 送私鑰簽名</text>
+
+          <line x1="468" y1="74" x2="384" y2="112" stroke="#1d4ed8" stroke-width="2.3" marker-end="url(#arrow)" />
+          <text x="438" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8" transform="rotate(-22 438 112)">3. 發臨時通行證</text>
+
+          <line x1="376" y1="154" x2="462" y2="205" stroke="#1d4ed8" stroke-width="2.3" marker-end="url(#arrow)" />
+          <text x="404" y="198" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8" transform="rotate(28 404 198)">4. 持證與 DPoP 讀取</text>
+
+          <!-- Non-sequential relationship -->
+          <line x1="642" y1="215" x2="676" y2="215" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5 4" />
+          <line x1="554" y1="90" x2="554" y2="177" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 4" />
+          <text x="562" y="138" text-anchor="start" font-size="12" font-weight="600" fill="#475569">公鑰與規則（無順序）</text>
+        </svg>
+        <p class="diagram-note">
+          實線箭頭代表步驟 1 到步驟 4 的執行順序。虛線代表預先設定的驗證關係與外部風險來源，沒有先後順序。
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. 可點開查看的段落說明 -->
+    <section class="card" aria-labelledby="details-heading">
+      <div class="details-toolbar">
+        <h2 id="details-heading" style="margin: 0;">2. 點開查看細節</h2>
+        <div class="btn-row">
+          <button type="button" class="ghost-btn" id="expandAllBtn">全部展開</button>
+          <button type="button" class="ghost-btn" id="collapseAllBtn">全部收合</button>
+        </div>
+      </div>
+
+      <div class="accordion-list" id="accordionList">
+        <details class="topic-item" open>
+          <summary>沒有使用者在場時，代理人代表誰？</summary>
+          <div class="topic-body">
+            <span class="term-chip">授權模式：Client Credentials Grant</span>
+            <p>有些工作在半夜或清晨執行，這時沒有使用者登入。</p>
+            <p>在這類情境下，代理人不用借用特定員工的帳號。</p>
+            <p>代理人直接用自己的身分向授權系統申請臨時通行證。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>為什麼環境變數裡的長期密鑰容易出事？</summary>
+          <div class="topic-body">
+            <p>代理人為了寫摘要，必須讀入陌生人寫的客服工單。</p>
+            <p>工單裡可能混入惡意文字，誘導代理人印出系統設定。</p>
+            <p>代理人也會把除錯紀錄寫進日誌裡。</p>
+            <p>一旦長期密鑰出現在日誌中，壞人就能無限期拿去使用。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>什麼是「用私鑰簽名，而不是交出密碼」？</summary>
+          <div class="topic-body">
+            <span class="term-chip">標準做法：private_key_jwt（非對稱驗證）</span>
+            <p>傳統做法會把一串固定密碼直接送給授權系統。</p>
+            <p>非對稱驗證讓代理人把<strong>私鑰</strong>留在自己手中。</p>
+            <p>申請時，代理人用私鑰簽出一段只有效幾十秒的證明。</p>
+            <p>授權系統用公開的<strong>公鑰</strong>檢查簽名，完全不用傳送密碼。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>什麼是 DPoP？為什麼偷走臨時通行證也沒用？</summary>
+          <div class="topic-body">
+            <span class="term-chip">標準做法：DPoP（持有者證明）</span>
+            <p>如果這張臨時通行證不認主人，壞人偷走就能直接用。</p>
+            <p><strong>DPoP</strong> 把這張臨時通行證跟代理人的私鑰綁在一起。</p>
+            <p>代理人每次呼叫工單服務，都要現場再簽一份小證明。</p>
+            <p>壞人就算偷走臨時通行證，沒有私鑰也無法通過檢查。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>為什麼還要限制「指定服務（aud）」？</summary>
+          <div class="topic-body">
+            <span class="term-chip">安全原則：Audience Restriction + 最小權限</span>
+            <p>寫摘要的代理人只需要讀取客服工單，不需要寄信或付款。</p>
+            <p>授權系統會在臨時通行證上寫明目標服務（`aud`）。</p>
+            <p>就算有人拿這張臨時通行證去呼叫付款服務，付款服務也會直接拒絕。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>連私鑰檔案都不想自己管，還有更安全的方法嗎？</summary>
+          <div class="topic-body">
+            <span class="term-chip">進階做法：SPIFFE / 執行平台身分證明</span>
+            <p>在雲端環境裡，執行平台本身知道現在跑的是哪個程式。</p>
+            <p>透過 <strong>SPIFFE</strong> 或平台認證，執行環境直接替代理人作證。</p>
+            <p>這樣一來，代理人連長期保存私鑰檔案的麻煩也能省下。</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 3. 互動模擬元件 -->
+    <section class="card" aria-labelledby="sim-heading">
+      <h2 id="sim-heading">3. 互動模擬：比較背景代理人的外洩風險</h2>
+      <div class="sim-notice">
+        <strong>注意：</strong>以下數字都是<strong>教學示意數字</strong>。這些數字幫助你比較不同驗證方式的差異。這些數字不是真實系統的統計資料。
+      </div>
+
+      <div class="sim-layout">
+        <!-- Controls -->
+        <div class="sim-controls">
+          <div class="control-group">
+            <label class="group-title">條件 A：代理人驗證方式</label>
+            <div class="control-help">選擇排程代理人如何向外部服務證明身分。</div>
+            <div class="segmented" role="group" aria-label="代理人驗證方式">
+              <button type="button" class="seg-btn" data-mode="apikey">靜態 API Key</button>
+              <button type="button" class="seg-btn" data-mode="secret">OAuth + 靜態密碼</button>
+              <button type="button" class="seg-btn active" data-mode="keyjwt">OAuth + 私鑰簽名</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-title" for="promptRiskRange">參數 1：外部文字含惡意指令風險</label>
+            <div class="control-help">模擬工單內容出現誘導外洩文字的機率（單位：%）。</div>
+            <div class="range-row">
+              <input type="range" id="promptRiskRange" min="0" max="100" step="10" value="30">
+              <span class="range-val" id="promptRiskVal">30 %</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-title" for="ttlRange">參數 2：臨時通行證有效時間</label>
+            <div class="control-help">設定臨時通行證多久後自動失效（單位：分鐘）。</div>
+            <div class="range-row">
+              <input type="range" id="ttlRange" min="5" max="120" step="5" value="10">
+              <span class="range-val" id="ttlVal">10 分鐘</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-title">條件 B：強化保護開關</label>
+            <div class="toggle-list">
+              <label class="check-card" id="dpopCard">
+                <input type="checkbox" id="dpopToggle" checked>
+                <span>
+                  <span class="check-title">啟用 DPoP 金鑰綁定</span>
+                  <span class="check-desc">把臨時通行證綁定私鑰，偷走憑證也無法重播。</span>
+                </span>
+              </label>
+              <label class="check-card">
+                <input type="checkbox" id="audToggle" checked>
+                <span>
+                  <span class="check-title">限制指定服務（aud）與唯讀權限</span>
+                  <span class="check-desc">限定憑證只能讀取客服工單，不能碰其他四個系統。</span>
+                </span>
+              </label>
+              <label class="check-card" id="spiffeCard">
+                <input type="checkbox" id="spiffeToggle">
+                <span>
+                  <span class="check-title">由執行平台代為作證（SPIFFE 模式）</span>
+                  <span class="check-desc">執行環境自動簽發身分證明，免去手動管理私鑰檔。</span>
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div class="sim-results" aria-live="polite">
+          <div class="risk-banner low" id="riskBanner">
+            <div>
+              <div style="font-size: 13px; font-weight: 700;">外洩時示意危害等級</div>
+              <div style="font-size: 20px; font-weight: 800;" id="riskLabel">低風險</div>
+            </div>
+            <div class="risk-score" id="riskScore">7 <span style="font-size: 14px; font-weight: 600;">/ 100 分</span></div>
+          </div>
+
+          <div class="meter-track" aria-hidden="true">
+            <div class="meter-fill" id="riskMeter"></div>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric-box">
+              <div class="metric-label">外洩憑證可用時間</div>
+              <div class="metric-value"><span id="usableMinutes">0</span> <span class="metric-unit">分鐘</span></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">可波及外部服務數</div>
+              <div class="metric-value"><span id="blastServices">1</span> <span class="metric-unit">/ 5 個服務</span></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">環境變數存靜態密碼風險</div>
+              <div class="metric-value" id="envSecretText" style="font-size: 16px;">低（不傳送密碼）</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">日誌外洩重播防禦</div>
+              <div class="metric-value" id="replayDefenseText" style="font-size: 16px;">強（DPoP 擋下重播）</div>
+            </div>
+          </div>
+
+          <div class="summary-advice" id="adviceBox">
+            目前設定很安全。代理人用私鑰簽名換取臨時通行證，加上 DPoP 綁定與服務限制，即使日誌外洩也很難被重播。
+          </div>
+        </div>
+      </div>
+
+      <div class="rules-box">
+        <strong>參數意義、結果單位、計算規則與簡化假設：</strong>
+        <ul>
+          <li>
+            <strong>結果單位：</strong>
+            外洩可用時間的單位是「分鐘」。可波及服務數的單位是「個服務」（假設公司共有 5 個外部服務）。示意危害分數從 0 到 100 分，沒有物理單位。
+          </li>
+          <li>
+            <strong>外洩憑證可用時間規則：</strong>
+            選「靜態 API Key」時，我們簡化假設人工發現並更換密鑰需要 1440 分鐘。選 OAuth 模式且開啟「DPoP 金鑰綁定」時，壞人偷走通行證但沒有私鑰，可用時間是 0 分鐘。若未開啟 DPoP，可用時間等於你設定的「臨時通行證有效時間」。
+          </li>
+          <li>
+            <strong>可波及外部服務數規則：</strong>
+            公司一共假設有 5 個外部服務。在 OAuth 模式下，開啟「限制指定服務（aud）」只波及 1 個服務；關閉時波及 5 個。選「靜態 API Key」時，因較難做到細粒度 `aud` 隔離，開啟權限限制時簡化假設波及 3 個服務，未限制時波及 5 個。
+          </li>
+          <li>
+            <strong>示意危害分數計算規則：</strong>
+            <ul>
+              <li>靜態 API Key：<code class="formula">min(100, 四捨五入(55 + 惡意風險% × 0.30 + 未限服務加15))</code>。</li>
+              <li>OAuth + 靜態密碼：<code class="formula">min(100, 四捨五入(25 + 惡意風險% × 0.25 + (效期 / 120) × 20 + 缺DPoP加15 + 未限服務加15))</code>。</li>
+              <li>OAuth + 私鑰簽名：<code class="formula">max(1, min(100, 四捨五入(5 + 惡意風險% × (開DPoP用0.05，否則0.20) + (效期 / 120) × (開DPoP用4，否則20) + 缺DPoP加18 + 未限服務加15 - 開SPIFFE減4)))</code>。</li>
+              <li>分級標準：0 到 24 分是低風險；25 到 54 分是中風險；55 到 100 分是高風險。</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      本頁面是單一 HTML 檔案。所有計算都在你的瀏覽器本機執行。本頁面不會傳送資料到外部伺服器。
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const state = {
+        mode: "keyjwt",
+        promptRisk: 30,
+        ttlMinutes: 10,
+        hasDpop: true,
+        hasAud: true,
+        hasSpiffe: false
+      };
+
+      const modeButtons = document.querySelectorAll("[data-mode]");
+      const promptRiskRange = document.getElementById("promptRiskRange");
+      const promptRiskVal = document.getElementById("promptRiskVal");
+      const ttlRange = document.getElementById("ttlRange");
+      const ttlVal = document.getElementById("ttlVal");
+
+      const dpopCard = document.getElementById("dpopCard");
+      const dpopToggle = document.getElementById("dpopToggle");
+      const audToggle = document.getElementById("audToggle");
+      const spiffeCard = document.getElementById("spiffeCard");
+      const spiffeToggle = document.getElementById("spiffeToggle");
+
+      const riskBanner = document.getElementById("riskBanner");
+      const riskLabel = document.getElementById("riskLabel");
+      const riskScore = document.getElementById("riskScore");
+      const riskMeter = document.getElementById("riskMeter");
+      const usableMinutesEl = document.getElementById("usableMinutes");
+      const blastServicesEl = document.getElementById("blastServices");
+      const envSecretText = document.getElementById("envSecretText");
+      const replayDefenseText = document.getElementById("replayDefenseText");
+      const adviceBox = document.getElementById("adviceBox");
+
+      function updateSimulator() {
+        promptRiskVal.textContent = state.promptRisk + " %";
+
+        let usableMinutes = 0;
+        let blastServices = 1;
+        let score = 0;
+
+        if (state.mode === "apikey") {
+          ttlRange.disabled = true;
+          ttlVal.textContent = "不會自動失效";
+          dpopToggle.disabled = true;
+          dpopCard.classList.add("disabled");
+          spiffeToggle.disabled = true;
+          spiffeCard.classList.add("disabled");
+
+          usableMinutes = 1440;
+          blastServices = state.hasAud ? 3 : 5;
+          score = Math.min(
+            100,
+            Math.round(55 + state.promptRisk * 0.3 + (state.hasAud ? 0 : 15))
+          );
+
+          envSecretText.textContent = "高（直接存 API Key）";
+          replayDefenseText.textContent = "無（偷走就能直接用）";
+        } else if (state.mode === "secret") {
+          ttlRange.disabled = false;
+          ttlVal.textContent = state.ttlMinutes + " 分鐘";
+          dpopToggle.disabled = false;
+          dpopCard.classList.remove("disabled");
+          spiffeToggle.disabled = true;
+          spiffeCard.classList.add("disabled");
+
+          usableMinutes = state.hasDpop ? 0 : state.ttlMinutes;
+          blastServices = state.hasAud ? 1 : 5;
+          score = Math.min(
+            100,
+            Math.round(
+              25 +
+                state.promptRisk * 0.25 +
+                (state.ttlMinutes / 120) * 20 +
+                (state.hasDpop ? 0 : 15) +
+                (state.hasAud ? 0 : 15)
+            )
+          );
+
+          envSecretText.textContent = "中（仍存 client_secret）";
+          replayDefenseText.textContent = state.hasDpop ? "強（DPoP 擋下重播）" : "弱（效期內可重播）";
+        } else {
+          ttlRange.disabled = false;
+          ttlVal.textContent = state.ttlMinutes + " 分鐘";
+          dpopToggle.disabled = false;
+          dpopCard.classList.remove("disabled");
+          spiffeToggle.disabled = false;
+          spiffeCard.classList.remove("disabled");
+
+          usableMinutes = state.hasDpop ? 0 : state.ttlMinutes;
+          blastServices = state.hasAud ? 1 : 5;
+          const promptWeight = state.hasDpop ? 0.05 : 0.2;
+          const ttlWeight = state.hasDpop ? 4 : 20;
+          const spiffeBonus = state.hasSpiffe ? 4 : 0;
+
+          score = Math.max(
+            1,
+            Math.min(
+              100,
+              Math.round(
+                5 +
+                  state.promptRisk * promptWeight +
+                  (state.ttlMinutes / 120) * ttlWeight +
+                  (state.hasDpop ? 0 : 18) +
+                  (state.hasAud ? 0 : 15) -
+                  spiffeBonus
+              )
+            )
+          );
+
+          envSecretText.textContent = state.hasSpiffe ? "極低（平台自動作證）" : "低（不傳送密碼）";
+          replayDefenseText.textContent = state.hasDpop ? "強（DPoP 擋下重播）" : "弱（效期內可重播）";
+        }
+
+        usableMinutesEl.textContent = String(usableMinutes);
+        blastServicesEl.textContent = String(blastServices);
+        riskScore.innerHTML = score + ' <span style="font-size: 14px; font-weight: 600;">/ 100 分</span>';
+        riskMeter.style.width = Math.max(4, score) + "%";
+
+        riskBanner.classList.remove("low", "mid", "high");
+        if (score <= 24) {
+          riskBanner.classList.add("low");
+          riskLabel.textContent = "低風險";
+          riskMeter.style.backgroundColor = "#15803d";
+        } else if (score <= 54) {
+          riskBanner.classList.add("mid");
+          riskLabel.textContent = "中風險";
+          riskMeter.style.backgroundColor = "#d97706";
+        } else {
+          riskBanner.classList.add("high");
+          riskLabel.textContent = "高風險";
+          riskMeter.style.backgroundColor = "#b91c1c";
+        }
+
+        if (state.mode === "apikey") {
+          adviceBox.textContent =
+            "代理人現在把長期密鑰留在環境裡。一旦工單裡的惡意文字騙出密鑰，壞人就能長時間存取多個系統。建議改用私鑰簽名。";
+        } else if (state.mode === "secret") {
+          adviceBox.textContent =
+            "目前雖然換發短效臨時通行證，但環境裡仍存著靜態密碼（client_secret）。建議進一步改用「OAuth + 私鑰簽名」。";
+        } else if (score <= 24) {
+          adviceBox.textContent =
+            "目前設定很安全。代理人不保存靜態密碼，憑證還綁定了 DPoP 與目標服務限制，日誌外洩也不易被重播。";
+        } else if (score <= 54) {
+          adviceBox.textContent =
+            "目前屬於中等風險。請開啟「DPoP 金鑰綁定」與「限制指定服務」，並縮短有效時間，降低外洩危害。";
+        } else {
+          adviceBox.textContent =
+            "目前風險偏高。雖然用私鑰簽名，但同時缺少 DPoP 綁定與目標服務限制，效期也太長。";
+        }
+      }
+
+      modeButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          modeButtons.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          state.mode = btn.getAttribute("data-mode");
+          updateSimulator();
+        });
+      });
+
+      promptRiskRange.addEventListener("input", function () {
+        state.promptRisk = parseInt(promptRiskRange.value, 10);
+        updateSimulator();
+      });
+
+      ttlRange.addEventListener("input", function () {
+        state.ttlMinutes = parseInt(ttlRange.value, 10);
+        updateSimulator();
+      });
+
+      dpopToggle.addEventListener("change", function () {
+        state.hasDpop = dpopToggle.checked;
+        updateSimulator();
+      });
+
+      audToggle.addEventListener("change", function () {
+        state.hasAud = audToggle.checked;
+        updateSimulator();
+      });
+
+      spiffeToggle.addEventListener("change", function () {
+        state.hasSpiffe = spiffeToggle.checked;
+        updateSimulator();
+      });
+
+      const detailsEls = document.querySelectorAll("#accordionList details");
+      document.getElementById("expandAllBtn").addEventListener("click", function () {
+        detailsEls.forEach(function (d) { d.open = true; });
+      });
+      document.getElementById("collapseAllBtn").addEventListener("click", function () {
+        detailsEls.forEach(function (d) { d.open = false; });
+      });
+
+      updateSimulator();
+    })();
+  </script>
+</body>
+</html>

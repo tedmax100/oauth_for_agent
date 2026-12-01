@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scenario 02：連上從未註冊過的陌生服務</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f4fa;
+      --text: #182230;
+      --text-muted: #4b5a6e;
+      --border: #d7e0ec;
+      --primary: #1d4ed8;
+      --primary-soft: #e8f0fe;
+      --accent: #0f766e;
+      --accent-soft: #e6f6f4;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --shadow: 0 6px 20px rgba(24, 34, 48, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 16px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, #0f172a, #1d4ed8 60%, #0f766e);
+      color: #ffffff;
+      padding: 28px 24px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(21px, 3.8vw, 31px);
+      line-height: 1.3;
+    }
+
+    header.hero p {
+      margin: 0;
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.94);
+      max-width: 740px;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 21px;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0 0 10px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .lead-box {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .compare-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: var(--surface-alt);
+    }
+
+    .compare-item.old {
+      background: #fff7f7;
+      border-color: #f3c5c5;
+    }
+
+    .compare-item.new {
+      background: #f2fbf8;
+      border-color: #b7e4d8;
+    }
+
+    .compare-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .old .compare-tag {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .new .compare-tag {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .diagram-wrap {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      min-width: 660px;
+      height: auto;
+    }
+
+    .diagram-note {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Accordion */
+    .details-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button.ghost-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 40px;
+    }
+
+    button.ghost-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .accordion-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    details.topic-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    details.topic-item[open] {
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.08);
+    }
+
+    details.topic-item summary {
+      list-style: none;
+      padding: 14px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 48px;
+      background: var(--surface);
+    }
+
+    details.topic-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.topic-item summary::after {
+      content: "＋";
+      font-size: 18px;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    details.topic-item[open] summary::after {
+      content: "－";
+    }
+
+    .topic-body {
+      padding: 12px 16px 16px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--surface-alt);
+    }
+
+    .topic-body strong {
+      color: var(--text);
+    }
+
+    .term-chip {
+      display: inline-block;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 7px;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    /* Simulator */
+    .sim-notice {
+      background: var(--warn-soft);
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .sim-controls {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .control-group label.group-title {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .control-help {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 48px;
+      text-align: center;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      height: 28px;
+      cursor: pointer;
+    }
+
+    .range-val {
+      min-width: 96px;
+      text-align: right;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--primary);
+    }
+
+    .toggle-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .check-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .check-card input {
+      margin-top: 4px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .check-title {
+      font-weight: 700;
+      font-size: 14px;
+      display: block;
+    }
+
+    .check-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .sim-results {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--surface);
+      display: grid;
+      gap: 14px;
+    }
+
+    .risk-banner {
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .risk-banner.low {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .risk-banner.mid {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .risk-banner.high {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .risk-score {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 12px;
+      background: #e5ebf3;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .metric-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .metric-unit {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .trace-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .trace-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .trace-steps {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .trace-steps li {
+      margin-bottom: 4px;
+    }
+
+    .summary-advice {
+      background: var(--primary-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .rules-box {
+      margin-top: 18px;
+      border-top: 1px dashed var(--border);
+      padding-top: 16px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .rules-box ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    .rules-box li {
+      margin-bottom: 8px;
+    }
+
+    code.formula {
+      background: var(--surface-alt);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .compare-grid,
+      .sim-layout,
+      .metric-grid,
+      .segmented {
+        grid-template-columns: 1fr;
+      }
+
+      header.hero {
+        padding: 22px 18px;
+      }
+
+      section.card {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <span class="badge">Scenario 02・初學者互動指南</span>
+      <h1>連上從未註冊過的陌生服務</h1>
+      <p>
+        代理人常在對話中途，臨時遇到一個全新的外部服務。<br>
+        這家外部服務以前從未見過這個代理人。<br>
+        這個網頁說明雙方怎麼在沒有預先註冊的情況下安全連線。
+      </p>
+    </header>
+
+    <!-- 1. 核心概念白話說明 -->
+    <section class="card" aria-labelledby="concept-heading">
+      <h2 id="concept-heading">1. 核心概念：邊連線、邊交換名片</h2>
+      <div class="lead-box">
+        <p><strong>情境設定：</strong>使用者剛貼上一個新工具網址，請<strong>代理人</strong>幫忙讀取資料。</p>
+        <p>代理人的開發者從來沒有向這家<strong>陌生服務</strong>申請過帳號。</p>
+        <p><strong>Scenario 02</strong> 用兩項能力解決這個問題：自動找路，以及免註冊身分。</p>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-item old">
+          <span class="compare-tag">傳統 OAuth 做法（跟不上）</span>
+          <h3>必須提前幾個月人工註冊</h3>
+          <p>工程師必須先到對方的開發者網站填寫申請表。</p>
+          <p>對方人工審核後，才發給工程師一組固定的程式編號。</p>
+          <p>如果使用者臨時給一個新工具網址，代理人只能停下來等待。</p>
+        </div>
+        <div class="compare-item new">
+          <span class="compare-tag">Scenario 02 做法（即時互通）</span>
+          <h3>自動找授權系統＋用網址當身分</h3>
+          <p>代理人先試著呼叫陌生服務，拿到對方附上的「指引地址」。</p>
+          <p>代理人順著指引地址，自動找到對方的<strong>授權系統</strong>。</p>
+          <p>代理人用自己的公開網址當作身分編號，讓授權系統立刻讀取驗證。</p>
+        </div>
+      </div>
+
+      <div class="diagram-wrap" aria-label="Scenario 02 自動探索與免註冊連線圖">
+        <svg viewBox="0 0 840 290" role="img" aria-labelledby="svg-title">
+          <title id="svg-title">陌生服務自動發現與免註冊驗證流程圖</title>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+            </marker>
+          </defs>
+
+          <!-- Agent -->
+          <rect x="24" y="102" width="170" height="76" rx="12" fill="#dcfce7" stroke="#22c55e" stroke-width="2" />
+          <text x="109" y="131" text-anchor="middle" font-size="16" font-weight="700" fill="#14532d">代理人</text>
+          <text x="109" y="153" text-anchor="middle" font-size="12" fill="#166534">（拿公開網址當身分）</text>
+
+          <!-- Agent Metadata URL -->
+          <rect x="24" y="212" width="170" height="58" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 4" />
+          <text x="109" y="237" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">代理人公開名片網址</text>
+          <text x="109" y="256" text-anchor="middle" font-size="11.5" fill="#475569">（Client ID Metadata）</text>
+
+          <!-- Unknown Service -->
+          <rect x="330" y="24" width="180" height="72" rx="12" fill="#ffedd5" stroke="#f97316" stroke-width="2" />
+          <text x="420" y="53" text-anchor="middle" font-size="16" font-weight="700" fill="#7c2d12">陌生服務</text>
+          <text x="420" y="75" text-anchor="middle" font-size="12" fill="#9a3412">（提供資源與 401 指引）</text>
+
+          <!-- Auth Server -->
+          <rect x="330" y="198" width="180" height="72" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2" />
+          <text x="420" y="227" text-anchor="middle" font-size="16" font-weight="700" fill="#4c1d95">對方的授權系統</text>
+          <text x="420" y="249" text-anchor="middle" font-size="12" fill="#5b21b6">（驗名片後發通行證）</text>
+
+          <!-- User -->
+          <rect x="642" y="198" width="170" height="72" rx="12" fill="#dbeafe" stroke="#3b82f6" stroke-width="2" />
+          <text x="727" y="227" text-anchor="middle" font-size="16" font-weight="700" fill="#1e3a8a">使用者</text>
+          <text x="727" y="249" text-anchor="middle" font-size="12" fill="#1e40af">（看到名稱並按同意）</text>
+
+          <!-- Arrows -->
+          <line x1="185" y1="104" x2="326" y2="50" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+          <text x="236" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b" transform="rotate(-21 236 66)">1. 試探呼叫</text>
+
+          <line x1="330" y1="74" x2="198" y2="125" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)" />
+          <text x="280" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309" transform="rotate(-21 280 114)">2. 回 401＋指引地址</text>
+
+          <line x1="194" y1="158" x2="326" y2="215" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+          <text x="274" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b" transform="rotate(23 274 176)">3. 讀規範＋送網址身分</text>
+
+          <line x1="330" y1="242" x2="198" y2="242" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow)" />
+          <text x="264" y="260" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">4. 讀代理人名片</text>
+
+          <line x1="510" y1="234" x2="638" y2="234" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+          <text x="574" y="222" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">5. 請使用者確認</text>
+
+          <line x1="152" y1="102" x2="332" y2="36" stroke="#15803d" stroke-width="0" />
+          <path d="M 420 198 L 420 100" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="6 4" />
+          <text x="428" y="154" text-anchor="start" font-size="12" font-weight="600" fill="#475569">保護關係（無順序）</text>
+
+          <line x1="109" y1="178" x2="109" y2="210" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 4" />
+        </svg>
+        <p class="diagram-note">
+          實線箭頭代表步驟 1 到步驟 5 的探索與驗證順序。虛線代表公開名片與保護對象的靜態關係，沒有先後順序。
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. 可點開查看的段落說明 -->
+    <section class="card" aria-labelledby="details-heading">
+      <div class="details-toolbar">
+        <h2 id="details-heading" style="margin: 0;">2. 點開查看細節</h2>
+        <div class="btn-row">
+          <button type="button" class="ghost-btn" id="expandAllBtn">全部展開</button>
+          <button type="button" class="ghost-btn" id="collapseAllBtn">全部收合</button>
+        </div>
+      </div>
+
+      <div class="accordion-list" id="accordionList">
+        <details class="topic-item" open>
+          <summary>步驟一：收到 401 後，代理人怎麼找到授權系統？</summary>
+          <div class="topic-body">
+            <span class="term-chip">標準：RFC 9728（受保護資源中繼資料）</span>
+            <p>一開始，代理人只知道陌生服務的網址，不知道去哪裡申請權限。</p>
+            <p>代理人先直接呼叫這個陌生服務。</p>
+            <p>陌生服務會回傳 <strong>401 未授權</strong>，並在標頭附上一個描述檔網址。</p>
+            <p>代理人讀取這份描述檔，就能看見該找哪一個授權系統。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>步驟二：找到授權系統後，怎麼知道要送去哪個網址登入？</summary>
+          <div class="topic-body">
+            <span class="term-chip">標準：RFC 8414（授權伺服器中繼資料）</span>
+            <p>授權系統通常有固定位置的公開設定檔（`.well-known`）。</p>
+            <p>代理人讀取這份設定檔後，就能得知登入頁面、換證網址與支援的功能。</p>
+            <p>這讓代理人不必依賴人工猜測網址。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>步驟三：沒註冊過的代理人，怎麼向對方表明身分？</summary>
+          <div class="topic-body">
+            <span class="term-chip">標準草案：Client ID Metadata Document</span>
+            <p>過去的動態註冊（DCR）會在對方的資料庫留下一堆永久帳號。</p>
+            <p>現在，代理人改用一個「公開的 HTTPS 網址」當作自己的身分編號。</p>
+            <p>對方的授權系統去讀取這個網址，就能看見代理人的名稱、圖示與合法回傳網址。</p>
+            <p>授權系統不用事先認識代理人，也能在同意畫面顯示正確資訊。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>危險一：如果壞人給假網址，誘騙系統讀取內部網路怎麼辦？</summary>
+          <div class="topic-body">
+            <span class="term-chip">安全風險：SSRF（伺服器端請求偽造）</span>
+            <p>在這個流程裡，代理人和授權系統都會自動去抓對方提供的網址。</p>
+            <p>如果壞人刻意給一個內網網址（例如 `127.0.0.1`），系統就可能幫壞人偷看內部機密。</p>
+            <p>因此，雙方都必須阻擋內網與保留 IP，並限制檔案下載大小。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>危險二：如果壞人掉包授權系統，騙走授權碼怎麼辦？</summary>
+          <div class="topic-body">
+            <span class="term-chip">安全風險：Mix-up 攻擊 ＋ RFC 9207 防禦</span>
+            <p>當代理人同時跟多個陌生服務往來時，壞人可能趁機混淆授權系統的來源。</p>
+            <p>如果代理人把授權碼送錯地方，壞人就能偷走使用者的權限。</p>
+            <p>為了防禦這種攻擊，授權系統在回傳結果時要附上自己的身分標籤（`iss`）。</p>
+            <p>代理人比對後，必須確認對方就是原本聯絡的那一家授權系統。</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 3. 互動模擬元件 -->
+    <section class="card" aria-labelledby="sim-heading">
+      <h2 id="sim-heading">3. 互動模擬：測試陌生服務連線流程與攻擊防禦</h2>
+      <div class="sim-notice">
+        <strong>注意：</strong>以下數字都是<strong>教學示意數字</strong>。這些數字幫助你理解自動連線與防護檢查的影響。這些數字不是真實系統的統計資料。
+      </div>
+
+      <div class="sim-layout">
+        <!-- Controls -->
+        <div class="sim-controls">
+          <div class="control-group">
+            <label class="group-title">條件 A：代理人身分方式</label>
+            <div class="control-help">選擇陌生授權系統如何認識這個新代理人。</div>
+            <div class="segmented" role="group" aria-label="代理人身分方式">
+              <button type="button" class="seg-btn" data-idmode="manual">人工事先註冊<br><small>(傳統開發者平台)</small></button>
+              <button type="button" class="seg-btn" data-idmode="dcr">動態註冊 DCR<br><small>(每次寫入資料庫)</small></button>
+              <button type="button" class="seg-btn active" data-idmode="cimd">網址當身分<br><small>(Client ID Metadata)</small></button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-title">條件 B：陌生服務提供的網址情境</label>
+            <div class="control-help">測試遇到正常服務，或遇到壞人設計的惡意情境。</div>
+            <div class="segmented" role="group" aria-label="陌生服務網址情境">
+              <button type="button" class="seg-btn active" data-threat="clean">正常公開服務<br><small>(合法 HTTPS)</small></button>
+              <button type="button" class="seg-btn" data-threat="ssrf">偽裝內網網址<br><small>(誘導 SSRF)</small></button>
+              <button type="button" class="seg-btn" data-threat="mixup">混亂授權主機<br><small>(誘導 Mix-up)</small></button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-title" for="servicesRange">參數 1：對話中新發現的陌生服務數</label>
+            <div class="control-help">設定代理人需要臨時連上幾家新外部服務（單位：個）。</div>
+            <div class="range-row">
+              <input type="range" id="servicesRange" min="1" max="30" step="1" value="5">
+              <span class="range-val" id="servicesVal">5 個</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-title">條件 C：安全檢查開關</label>
+            <div class="toggle-list">
+              <label class="check-card">
+                <input type="checkbox" id="ssrfGuardToggle" checked>
+                <span>
+                  <span class="check-title">啟用 SSRF 網址過濾</span>
+                  <span class="check-desc">封鎖內網 IP、只允許 HTTPS，並限制下載大小。</span>
+                </span>
+              </label>
+              <label class="check-card">
+                <input type="checkbox" id="issGuardToggle" checked>
+                <span>
+                  <span class="check-title">啟用授權主機（`iss`）比對（RFC 9207）</span>
+                  <span class="check-desc">核對回傳的授權主機名稱，防止 Mix-up 偷走授權碼。</span>
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div class="sim-results" aria-live="polite">
+          <div class="risk-banner low" id="riskBanner">
+            <div>
+              <div style="font-size: 13px; font-weight: 700;">連線與防護示意風險等級</div>
+              <div style="font-size: 20px; font-weight: 800;" id="riskLabel">低風險</div>
+            </div>
+            <div class="risk-score" id="riskScore">10 <span style="font-size: 14px; font-weight: 600;">/ 100 分</span></div>
+          </div>
+
+          <div class="meter-track" aria-hidden="true">
+            <div class="meter-fill" id="riskMeter"></div>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric-box">
+              <div class="metric-label">人工等待開通時間</div>
+              <div class="metric-value"><span id="waitMinutes">0</span> <span class="metric-unit">分鐘</span></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">對方資料庫新增帳號</div>
+              <div class="metric-value"><span id="dbRecords">0</span> <span class="metric-unit">筆</span></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">對話當下連線狀態</div>
+              <div class="metric-value" id="connStatusText" style="font-size: 16px;">自動連線成功</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">惡意情境防禦結果</div>
+              <div class="metric-value" id="defenseResultText" style="font-size: 16px;">正常執行・防護已就緒</div>
+            </div>
+          </div>
+
+          <div class="trace-box">
+            <div class="trace-title">即時模擬執行紀錄</div>
+            <ol class="trace-steps" id="traceList"></ol>
+          </div>
+
+          <div class="summary-advice" id="adviceBox">
+            目前設定很安全。代理人自動找到對方的授權系統，並用公開網址當身分完成連線，不需人工等待。
+          </div>
+        </div>
+      </div>
+
+      <div class="rules-box">
+        <strong>參數意義、結果單位、計算規則與簡化假設：</strong>
+        <ul>
+          <li>
+            <strong>結果單位：</strong>
+            人工等待時間的單位是「分鐘」。對方資料庫新增帳號的單位是「筆」。示意風險分數從 0 到 100 分，沒有物理單位。
+          </li>
+          <li>
+            <strong>人工等待開通時間規則：</strong>
+            選「人工事先註冊」時，我們簡化假設工程師向每個陌生服務申請並通過審核平均需要 30 分鐘，因此總等待時間是 <code class="formula">陌生服務數 × 30</code> 分鐘。另外兩種方式都是程式自動執行，等待時間是 0 分鐘。
+          </li>
+          <li>
+            <strong>對方資料庫新增帳號規則：</strong>
+            選「人工事先註冊」或「動態註冊 DCR」時，對方授權系統必須為每次新認識建立 1 筆長期設定紀錄，總數等於「陌生服務數」。選「網址當身分」時，對方只需在連線時讀取公開網址，不必永久寫入註冊資料庫，新增帳號數是 0 筆。
+          </li>
+          <li>
+            <strong>示意風險分數計算規則：</strong>
+            <ul>
+              <li>基礎風險：「人工事先註冊」為 45 分（易延誤或迫使改用不安全做法）；「動態註冊 DCR」為 <code class="formula">25 + min(25, 陌生服務數)</code> 分（會留下大量未清理註冊帳號）；「網址當身分」為 10 分。</li>
+              <li>威脅情境加分：若遇「偽裝內網網址」且未開 SSRF 過濾，加 60 分。若遇「混亂授權主機」且未開 `iss` 比對，加 55 分。</li>
+              <li>預防減分檢查：在「正常公開服務」下，每關閉一個安全檢查開關，多加 8 分（代表缺少預防護欄）。總分最高以 100 分為上限。</li>
+              <li>分級標準：0 到 24 分是低風險；25 到 54 分是中風險；55 到 100 分是高風險。</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      本頁面是單一 HTML 檔案。所有計算都在你的瀏覽器本機執行。本頁面不會傳送資料到外部伺服器。
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const state = {
+        idmode: "cimd",
+        threat: "clean",
+        services: 5,
+        ssrfGuard: true,
+        issGuard: true
+      };
+
+      const idButtons = document.querySelectorAll("[data-idmode]");
+      const threatButtons = document.querySelectorAll("[data-threat]");
+      const servicesRange = document.getElementById("servicesRange");
+      const servicesVal = document.getElementById("servicesVal");
+      const ssrfGuardToggle = document.getElementById("ssrfGuardToggle");
+      const issGuardToggle = document.getElementById("issGuardToggle");
+
+      const riskBanner = document.getElementById("riskBanner");
+      const riskLabel = document.getElementById("riskLabel");
+      const riskScore = document.getElementById("riskScore");
+      const riskMeter = document.getElementById("riskMeter");
+      const waitMinutesEl = document.getElementById("waitMinutes");
+      const dbRecordsEl = document.getElementById("dbRecords");
+      const connStatusText = document.getElementById("connStatusText");
+      const defenseResultText = document.getElementById("defenseResultText");
+      const traceList = document.getElementById("traceList");
+      const adviceBox = document.getElementById("adviceBox");
+
+      function updateSimulator() {
+        servicesVal.textContent = state.services + " 個";
+
+        const waitMinutes = state.idmode === "manual" ? state.services * 30 : 0;
+        const dbRecords = state.idmode === "cimd" ? 0 : state.services;
+
+        let score = 10;
+        if (state.idmode === "manual") {
+          score = 45;
+        } else if (state.idmode === "dcr") {
+          score = 25 + Math.min(25, state.services);
+        }
+
+        const ssrfBreach = state.threat === "ssrf" && !state.ssrfGuard;
+        const mixupBreach = state.threat === "mixup" && !state.issGuard;
+
+        if (ssrfBreach) {
+          score += 60;
+        }
+        if (mixupBreach) {
+          score += 55;
+        }
+        if (state.threat === "clean") {
+          if (!state.ssrfGuard) score += 8;
+          if (!state.issGuard) score += 8;
+        }
+        score = Math.min(100, score);
+
+        waitMinutesEl.textContent = String(waitMinutes);
+        dbRecordsEl.textContent = String(dbRecords);
+        riskScore.innerHTML = score + ' <span style="font-size: 14px; font-weight: 600;">/ 100 分</span>';
+        riskMeter.style.width = Math.max(4, score) + "%";
+
+        riskBanner.classList.remove("low", "mid", "high");
+        if (score <= 24) {
+          riskBanner.classList.add("low");
+          riskLabel.textContent = "低風險";
+          riskMeter.style.backgroundColor = "#15803d";
+        } else if (score <= 54) {
+          riskBanner.classList.add("mid");
+          riskLabel.textContent = "中風險";
+          riskMeter.style.backgroundColor = "#d97706";
+        } else {
+          riskBanner.classList.add("high");
+          riskLabel.textContent = "高風險";
+          riskMeter.style.backgroundColor = "#b91c1c";
+        }
+
+        const steps = [];
+        if (state.idmode === "manual") {
+          connStatusText.textContent = "卡住（需人工註冊）";
+          defenseResultText.textContent = "無法當下完成對話";
+          steps.push("代理人呼叫陌生服務並收到 401。");
+          steps.push("代理人沒有對方發給的固定編號，無法自動繼續。");
+          steps.push("使用者必須等待工程師花約 " + waitMinutes + " 分鐘手動申請帳號。");
+        } else if (state.threat === "ssrf") {
+          steps.push("代理人收到 401，發現對方給了一個內網位址（127.0.0.1）。");
+          if (state.ssrfGuard) {
+            connStatusText.textContent = "安全中止連線";
+            defenseResultText.textContent = "SSRF 過濾成功攔截";
+            steps.push("SSRF 過濾機制檢查出這是內網位址，立刻拒絕發送請求。");
+            steps.push("公司內部網路安全無事。");
+          } else {
+            connStatusText.textContent = "危險（發生內網外洩）";
+            defenseResultText.textContent = "遭到 SSRF 攻擊";
+            steps.push("未開啟 SSRF 過濾，系統直接向內網發送請求。");
+            steps.push("內部服務資訊可能外洩給陌生第三方。");
+          }
+        } else if (state.threat === "mixup") {
+          steps.push("代理人透過 RFC 9728 與 RFC 8414 找到授權系統。");
+          steps.push("代理人送出 " + (state.idmode === "cimd" ? "公開名片網址" : "DCR 註冊編號") + " 開始授權。");
+          if (state.issGuard) {
+            connStatusText.textContent = "安全中止連線";
+            defenseResultText.textContent = "iss 比對成功攔截";
+            steps.push("回傳的授權主機名稱（iss）與原本聯絡的不一致。");
+            steps.push("代理人立刻中止交換，沒有送出授權碼。");
+          } else {
+            connStatusText.textContent = "危險（授權碼外洩）";
+            defenseResultText.textContent = "遭到 Mix-up 攻擊";
+            steps.push("未開啟 iss 比對，代理人把授權碼送到錯誤的主機。");
+            steps.push("壞人拿到授權碼後，可能偷換通行證。");
+          }
+        } else {
+          connStatusText.textContent = "自動連線成功";
+          defenseResultText.textContent =
+            state.ssrfGuard && state.issGuard ? "正常執行・防護已就緒" : "成功連線・但缺預防護欄";
+          steps.push("代理人收到 401，讀取 RFC 9728 與 RFC 8414 找到授權系統。");
+          if (state.idmode === "cimd") {
+            steps.push("代理人用公開網址當身分，授權系統讀取後確認名稱與回傳網址。");
+          } else {
+            steps.push("代理人呼叫動態註冊端點，在對方資料庫寫入 " + dbRecords + " 筆帳號。");
+          }
+          steps.push("使用者在同意畫面確認後，代理人順利取得臨時通行證。");
+        }
+
+        traceList.innerHTML = "";
+        steps.forEach(function (text) {
+          const li = document.createElement("li");
+          li.textContent = text;
+          traceList.appendChild(li);
+        });
+
+        if (ssrfBreach) {
+          adviceBox.textContent =
+            "發生高風險問題：陌生服務給了內網網址，而系統沒有開啟 SSRF 過濾。請立即開啟「SSRF 網址過濾」。";
+        } else if (mixupBreach) {
+          adviceBox.textContent =
+            "發生高風險問題：授權主機遭到混淆，而且沒有檢查 iss 欄位。請開啟「授權主機比對（RFC 9207）」。";
+        } else if (state.idmode === "manual") {
+          adviceBox.textContent =
+            "人工事先註冊無法應付對話中臨時出現的陌生服務。請改選「網址當身分（Client ID Metadata）」。";
+        } else if (state.idmode === "dcr") {
+          adviceBox.textContent =
+            "動態註冊能自動連線，但會在對方資料庫留下 " +
+            dbRecords +
+            " 筆長期帳號紀錄。改用「網址當身分」更輕量。";
+        } else if (score <= 24) {
+          adviceBox.textContent =
+            "目前設定很安全。代理人用公開網址當身分完成免註冊連線，也同時具備 SSRF 與 Mix-up 防護。";
+        } else {
+          adviceBox.textContent =
+            "目前連線可用，但建議把 SSRF 過濾與授權主機比對都打開，才能放心面對未知的陌生服務。";
+        }
+      }
+
+      idButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          idButtons.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          state.idmode = btn.getAttribute("data-idmode");
+          updateSimulator();
+        });
+      });
+
+      threatButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          threatButtons.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          state.threat = btn.getAttribute("data-threat");
+          updateSimulator();
+        });
+      });
+
+      servicesRange.addEventListener("input", function () {
+        state.services = parseInt(servicesRange.value, 10);
+        updateSimulator();
+      });
+
+      ssrfGuardToggle.addEventListener("change", function () {
+        state.ssrfGuard = ssrfGuardToggle.checked;
+        updateSimulator();
+      });
+
+      issGuardToggle.addEventListener("change", function () {
+        state.issGuard = issGuardToggle.checked;
+        updateSimulator();
+      });
+
+      const detailsEls = document.querySelectorAll("#accordionList details");
+      document.getElementById("expandAllBtn").addEventListener("click", function () {
+        detailsEls.forEach(function (d) { d.open = true; });
+      });
+      document.getElementById("collapseAllBtn").addEventListener("click", function () {
+        detailsEls.forEach(function (d) { d.open = false; });
+      });
+
+      updateSimulator();
+    })();
+  </script>
+</body>
+</html>

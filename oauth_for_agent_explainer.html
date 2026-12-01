@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OAuth for Agent 互動指南</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f4fa;
+      --text: #182230;
+      --text-muted: #4b5a6e;
+      --border: #d7e0ec;
+      --primary: #2563eb;
+      --primary-soft: #e8f0fe;
+      --accent: #0f766e;
+      --accent-soft: #e6f6f4;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --shadow: 0 6px 20px rgba(24, 34, 48, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 16px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb 65%, #0f766e);
+      color: #ffffff;
+      padding: 28px 24px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.3;
+    }
+
+    header.hero p {
+      margin: 0;
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.94);
+      max-width: 720px;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 21px;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0 0 10px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .lead-box {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .compare-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: var(--surface-alt);
+    }
+
+    .compare-item.old {
+      background: #fff7f7;
+      border-color: #f3c5c5;
+    }
+
+    .compare-item.new {
+      background: #f2fbf8;
+      border-color: #b7e4d8;
+    }
+
+    .compare-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .old .compare-tag {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .new .compare-tag {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .diagram-wrap {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      min-width: 620px;
+      height: auto;
+    }
+
+    .diagram-note {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Expandable details */
+    .details-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button.ghost-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 40px;
+    }
+
+    button.ghost-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Glossary cards & filter tabs */
+    .glossary-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .glossary-tab {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 40px;
+    }
+
+    .glossary-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .glossary-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .glossary-card.hidden {
+      display: none;
+    }
+
+    .glossary-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .glossary-badge.role {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .glossary-badge.term {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .glossary-badge.protocol {
+      background: #ede9fe;
+      color: #5b21b6;
+    }
+
+    .glossary-card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+
+    .glossary-card p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin: 0 0 6px;
+    }
+
+    .glossary-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .accordion-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    details.topic-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    details.topic-item[open] {
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.08);
+    }
+
+    details.topic-item summary {
+      list-style: none;
+      padding: 14px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 48px;
+      background: var(--surface);
+    }
+
+    details.topic-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.topic-item summary::after {
+      content: "＋";
+      font-size: 18px;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    details.topic-item[open] summary::after {
+      content: "－";
+    }
+
+    .topic-body {
+      padding: 12px 16px 16px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--surface-alt);
+    }
+
+    .topic-body strong {
+      color: var(--text);
+    }
+
+    .term-chip {
+      display: inline-block;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 7px;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    /* Interactive Simulator */
+    .sim-notice {
+      background: var(--warn-soft);
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .sim-controls {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .control-group label.group-title {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .control-help {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .segmented.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 44px;
+      text-align: center;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      height: 28px;
+      cursor: pointer;
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .range-val {
+      min-width: 96px;
+      text-align: right;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--primary);
+    }
+
+    .toggle-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .check-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .check-card input {
+      margin-top: 4px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .check-title {
+      font-weight: 700;
+      font-size: 14px;
+      display: block;
+    }
+
+    .check-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .sim-results {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--surface);
+      display: grid;
+      gap: 14px;
+    }
+
+    .risk-banner {
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .risk-banner.low {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .risk-banner.mid {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .risk-banner.high {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .risk-score {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 12px;
+      background: #e5ebf3;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .metric-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .metric-unit {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .summary-advice {
+      background: var(--primary-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .rules-box {
+      margin-top: 18px;
+      border-top: 1px dashed var(--border);
+      padding-top: 16px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .rules-box ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    .rules-box li {
+      margin-bottom: 8px;
+    }
+
+    code.formula {
+      background: var(--surface-alt);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .compare-grid,
+      .glossary-grid,
+      .sim-layout,
+      .metric-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .segmented.three {
+        grid-template-columns: 1fr;
+      }
+
+      header.hero {
+        padding: 22px 18px;
+      }
+
+      section.card {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <span class="badge">初學者互動指南</span>
+      <h1>OAuth for Agent</h1>
+      <p>
+        代理人是幫使用者自動做事的 AI 程式。<br>
+        代理人不能拿永遠有效的萬用鑰匙。<br>
+        這個網頁用圖解和模擬器說明原因。
+      </p>
+    </header>
+
+    <!-- 1. 核心概念白話說明 -->
+    <section class="card" aria-labelledby="concept-heading">
+      <h2 id="concept-heading">1. 核心概念：改用臨時通行證</h2>
+      <div class="lead-box">
+        <p><strong>OAuth</strong> 是網路上安全「給權限」的規則。</p>
+        <p><strong>代理人</strong>是幫使用者自動做事的 AI 程式。</p>
+        <p><strong>OAuth for Agent</strong> 把 OAuth 用在代理人身上。</p>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-item old">
+          <span class="compare-tag">過去做法（風險高）</span>
+          <h3>交出長期密鑰</h3>
+          <p>過去，工程師常把<strong>長期密鑰</strong>交給自動程式。</p>
+          <p>長期密鑰就像一把永遠有效的萬用鑰匙。</p>
+          <p>可是，代理人會讀取外部的未知文字。</p>
+          <p>如果惡意文字騙過代理人，代理人可能洩漏長期密鑰。</p>
+        </div>
+        <div class="compare-item new">
+          <span class="compare-tag">OAuth for Agent 做法（較安全）</span>
+          <h3>使用臨時通行證</h3>
+          <p><strong>授權系統</strong>是專門發放權限的系統。</p>
+          <p><strong>臨時通行證</strong>是一種有期限的電子憑證。</p>
+          <p>代理人不存密碼，改向授權系統申請臨時通行證。</p>
+          <p>臨時通行證只提供任務需要的最小權限。</p>
+          <p>臨時通行證在短時間內就會自動失效。</p>
+        </div>
+      </div>
+
+      <div class="diagram-wrap" aria-label="OAuth for Agent 運作示意圖">
+        <svg viewBox="0 0 820 280" role="img" aria-labelledby="svg-title">
+          <title id="svg-title">OAuth for Agent 元件關係與流程示意圖</title>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+            </marker>
+          </defs>
+
+          <!-- Boxes -->
+          <rect x="24" y="24" width="150" height="68" rx="12" fill="#dbeafe" stroke="#3b82f6" stroke-width="2" />
+          <text x="99" y="53" text-anchor="middle" font-size="16" font-weight="700" fill="#1e3a8a">使用者</text>
+          <text x="99" y="75" text-anchor="middle" font-size="13" fill="#1e40af">（資料主人）</text>
+
+          <rect x="24" y="178" width="150" height="72" rx="12" fill="#dcfce7" stroke="#22c55e" stroke-width="2" />
+          <text x="99" y="207" text-anchor="middle" font-size="16" font-weight="700" fill="#14532d">代理人</text>
+          <text x="99" y="229" text-anchor="middle" font-size="13" fill="#166534">（AI程式・無長期密鑰）</text>
+
+          <rect x="315" y="24" width="170" height="68" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2" />
+          <text x="400" y="53" text-anchor="middle" font-size="16" font-weight="700" fill="#4c1d95">授權系統</text>
+          <text x="400" y="75" text-anchor="middle" font-size="13" fill="#5b21b6">（發臨時通行證）</text>
+
+          <rect x="625" y="95" width="168" height="68" rx="12" fill="#ffedd5" stroke="#f97316" stroke-width="2" />
+          <text x="709" y="124" text-anchor="middle" font-size="16" font-weight="700" fill="#7c2d12">代理閘道</text>
+          <text x="709" y="146" text-anchor="middle" font-size="13" fill="#9a3412">（統一檢查站）</text>
+
+          <rect x="625" y="190" width="168" height="64" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="2" />
+          <text x="709" y="218" text-anchor="middle" font-size="16" font-weight="700" fill="#1e293b">行事曆服務</text>
+          <text x="709" y="239" text-anchor="middle" font-size="13" fill="#475569">（外部服務）</text>
+
+          <!-- Flow arrows -->
+          <line x1="99" y1="92" x2="99" y2="174" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)" />
+          <text x="108" y="138" font-size="13" font-weight="700" fill="#1e293b">1. 下達任務</text>
+
+          <line x1="174" y1="58" x2="311" y2="58" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)" />
+          <text x="242" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">3. 按下同意</text>
+
+          <line x1="168" y1="178" x2="325" y2="94" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)" />
+          <text x="220" y="128" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b" transform="rotate(-27 220 128)">2. 申請權限</text>
+
+          <line x1="355" y1="94" x2="174" y2="195" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arrow)" />
+          <text x="285" y="160" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8" transform="rotate(-27 285 160)">4. 發臨時通行證</text>
+
+          <line x1="174" y1="215" x2="621" y2="136" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)" />
+          <text x="418" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b" transform="rotate(-10 418 196)">5. 持證請求</text>
+
+          <line x1="709" y1="163" x2="709" y2="186" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)" />
+          <text x="698" y="179" text-anchor="end" font-size="12" font-weight="700" fill="#1e293b">6. 通過後轉交</text>
+
+          <!-- Non-sequential relationship -->
+          <path d="M 485 58 L 709 58 L 709 93" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5" />
+          <text x="600" y="48" text-anchor="middle" font-size="13" font-weight="600" fill="#475569">信任規則與驗證（無順序）</text>
+        </svg>
+        <p class="diagram-note">
+          實線箭頭代表步驟 1 到步驟 6 的先後順序。虛線代表雙方預先建立的規則。虛線之間沒有先後順序。
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. 關鍵角色、名詞與協議 -->
+    <section class="card" aria-labelledby="glossary-heading">
+      <h2 id="glossary-heading">2. 關鍵角色、名詞與協議</h2>
+      <p>你可以按分類切換，快速看懂每個專有名詞。</p>
+
+      <div class="glossary-tabs" role="tablist" aria-label="分類篩選">
+        <button type="button" class="glossary-tab active" data-filter="all">全部顯示</button>
+        <button type="button" class="glossary-tab" data-filter="role">關鍵角色</button>
+        <button type="button" class="glossary-tab" data-filter="term">重要名詞</button>
+        <button type="button" class="glossary-tab" data-filter="protocol">相關協議</button>
+      </div>
+
+      <div class="glossary-grid" id="glossaryGrid">
+        <!-- Roles -->
+        <div class="glossary-card" data-category="role">
+          <span class="glossary-badge role">角色</span>
+          <h3>使用者（Resource Owner）</h3>
+          <p>使用者是資料的主人。</p>
+          <p>使用者決定是否同意給權限。</p>
+        </div>
+
+        <div class="glossary-card" data-category="role">
+          <span class="glossary-badge role">角色</span>
+          <h3>代理人（Client）</h3>
+          <p>代理人是幫使用者自動做事的 AI 程式。</p>
+          <p>代理人向系統申請臨時通行證。</p>
+        </div>
+
+        <div class="glossary-card" data-category="role">
+          <span class="glossary-badge role">角色</span>
+          <h3>授權系統（Authorization Server）</h3>
+          <p>授權系統會檢查代理人的身分。</p>
+          <p>檢查通過後，授權系統發放臨時通行證。</p>
+        </div>
+
+        <div class="glossary-card" data-category="role">
+          <span class="glossary-badge role">角色</span>
+          <h3>外部服務（Resource Server）</h3>
+          <p>外部服務保存資料，例如行事曆服務。</p>
+          <p>外部服務確認臨時通行證後才提供資料。</p>
+        </div>
+
+        <div class="glossary-card" data-category="role">
+          <span class="glossary-badge role">角色</span>
+          <h3>代理閘道（Agent Gateway）</h3>
+          <p>代理閘道站在外部服務前面。</p>
+          <p>代理閘道幫外部服務檢查每張臨時通行證。</p>
+        </div>
+
+        <div class="glossary-card" data-category="role">
+          <span class="glossary-badge role">角色</span>
+          <h3>中央身分系統（Enterprise IdP）</h3>
+          <p>中央身分系統管理公司的帳號與權限。</p>
+          <p>中央身分系統能依照公司規定核發身分證明。</p>
+        </div>
+
+        <!-- Terms -->
+        <div class="glossary-card" data-category="term">
+          <span class="glossary-badge term">名詞</span>
+          <h3>長期密鑰（API Key）</h3>
+          <p>長期密鑰就像一把永遠有效的萬用鑰匙。</p>
+        </div>
+
+        <div class="glossary-card" data-category="term">
+          <span class="glossary-badge term">名詞</span>
+          <h3>臨時通行證（Access Token）</h3>
+          <p>臨時通行證是一種有期限的電子憑證。</p>
+          <p>臨時通行證只提供任務需要的最小權限。</p>
+        </div>
+
+        <div class="glossary-card" data-category="term">
+          <span class="glossary-badge term">名詞</span>
+          <h3>最小權限（Least Privilege）</h3>
+          <p>最小權限指代理人只拿到完成任務的必要權限。</p>
+        </div>
+
+        <div class="glossary-card" data-category="term">
+          <span class="glossary-badge term">名詞</span>
+          <h3>惡意文字（Prompt Injection）</h3>
+          <p>惡意文字藏在外部網頁或信件裡。</p>
+          <p>壞人用惡意文字欺騙代理人交出資料。</p>
+        </div>
+
+        <div class="glossary-card" data-category="term">
+          <span class="glossary-badge term">名詞</span>
+          <h3>即時作廢機制（Kill Switch）</h3>
+          <p>即時作廢機制能在發現異常時，立刻停用臨時通行證。</p>
+        </div>
+
+        <div class="glossary-card" data-category="term">
+          <span class="glossary-badge term">名詞</span>
+          <h3>任務編號（Mission ID）</h3>
+          <p>任務編號用來標記哪些請求屬於同一個任務。</p>
+        </div>
+
+        <!-- Protocols -->
+        <div class="glossary-card" data-category="protocol">
+          <span class="glossary-badge protocol">協議</span>
+          <h3>OAuth 2.0</h3>
+          <p>OAuth 2.0 是安全給權限的基礎協議。</p>
+          <p>這個協議規定如何申請與驗證臨時通行證。</p>
+        </div>
+
+        <div class="glossary-card" data-category="protocol">
+          <span class="glossary-badge protocol">協議草案</span>
+          <h3>Client ID Metadata Document</h3>
+          <p>這是網路標準組織訂定的草案。</p>
+          <p>代理人用公開網址當作身分編號，不用事先註冊。</p>
+        </div>
+
+        <div class="glossary-card" data-category="protocol">
+          <span class="glossary-badge protocol">協議</span>
+          <h3>RFC 9396（精細授權請求）</h3>
+          <p>這是精細權限請求的標準協議。</p>
+          <p>授權系統透過這個標準，能限制金額或特定檔案。</p>
+        </div>
+
+        <div class="glossary-card" data-category="protocol">
+          <span class="glossary-badge protocol">協議草案</span>
+          <h3>Identity Assertion Authorization Grant</h3>
+          <p>這份標準草案處理公司跨系統授權。</p>
+          <p>中央身分系統透過這個標準，直接替代理人換取臨時通行證。</p>
+        </div>
+
+        <div class="glossary-card" data-category="protocol">
+          <span class="glossary-badge protocol">協議</span>
+          <h3>MCP 授權規範（Model Context Protocol）</h3>
+          <p>MCP 是代理人連線外部工具的標準協議。</p>
+          <p>MCP 規定代理人用 OAuth 2.0 呼叫外部工具。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 可點開查看的段落說明 -->
+    <section class="card" aria-labelledby="details-heading">
+      <div class="details-toolbar">
+        <h2 id="details-heading" style="margin: 0;">3. 點開查看細節</h2>
+        <div class="btn-row">
+          <button type="button" class="ghost-btn" id="expandAllBtn">全部展開</button>
+          <button type="button" class="ghost-btn" id="collapseAllBtn">全部收合</button>
+        </div>
+      </div>
+
+      <div class="accordion-list" id="accordionList">
+        <details class="topic-item" open>
+          <summary>為什麼不能給代理人長期密鑰？</summary>
+          <div class="topic-body">
+            <p>舊式程式只會照固定步驟執行任務。</p>
+            <p>代理人會讀取外部的網頁與信件。</p>
+            <p>代理人也會自己決定下一步的動作。</p>
+            <p>外部文件可能藏著騙人的惡意文字。</p>
+            <p>如果惡意文字騙過代理人，代理人就會交出長期密鑰。</p>
+            <p>壞人拿到長期密鑰後，就能長期操作使用者的帳號。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>新代理人怎麼證明自己的身分？</summary>
+          <div class="topic-body">
+            <span class="term-chip">標準概念：Client ID Metadata Document</span>
+            <p>網路上每天都有新的代理人出現。</p>
+            <p>開發者很難替每個代理人向所有外部服務手動註冊。</p>
+            <p>這個草案讓代理人用公開網址當作身分編號。</p>
+            <p>公開網址裡放著描述代理人資訊的文件。</p>
+            <p>授權系統讀取這份文件，就能驗證代理人。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>權限可以限制金額或特定資料嗎？</summary>
+          <div class="topic-body">
+            <span class="term-chip">標準概念：RFC 9396（精細授權請求）</span>
+            <p>傳統的權限名稱只寫「可讀取」或「可付款」。</p>
+            <p>這種寫法太粗略，代理人可能拿到過大的權限。</p>
+            <p>RFC 9396 標準讓授權系統寫出具體條件。</p>
+            <p>例如，授權系統能規定代理人「只讀取今天行程」。</p>
+            <p>授權系統也能規定代理人「單筆付款不超過一千元」。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>在公司裡每次都要按同意嗎？</summary>
+          <div class="topic-body">
+            <span class="term-chip">標準概念：Identity Assertion Authorization Grant</span>
+            <p>在公司裡，使用者常需要啟動很多代理人。</p>
+            <p>如果每個動作都跳出同意畫面，使用者會很困擾。</p>
+            <p><strong>中央身分系統</strong>是公司統一管理帳號與權限的系統。</p>
+            <p>中央身分系統會先檢查公司的安全規定。</p>
+            <p>檢查通過後，中央身分系統直接發放身分證明。</p>
+            <p>代理人拿這份身分證明，就能換取外部服務的臨時通行證。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>為什麼需要代理閘道？</summary>
+          <div class="topic-body">
+            <span class="term-chip">概念：Agent Gateway（代理閘道）</span>
+            <p><strong>代理閘道</strong>是放在外部服務前面的統一檢查站。</p>
+            <p>外部服務很多，每個都寫檢查程式會非常麻煩。</p>
+            <p>代理閘道幫所有外部服務檢查每張臨時通行證。</p>
+            <p>檢查通過後，代理閘道才把請求交給外部服務。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>這套機制目前還缺少什麼？</summary>
+          <div class="topic-body">
+            <span class="term-chip">參考來源：OAuth for Agents（What's Missing）</span>
+            <p>目前還缺少跨服務的<strong>即時作廢機制</strong>。</p>
+            <p>即時作廢機制能立刻停用所有相關的臨時通行證。</p>
+            <p>現在，外部服務往往只能等臨時通行證自動失效。</p>
+            <p>另外，各個外部服務之間還沒有統一的<strong>任務編號</strong>。</p>
+            <p>任務編號用來標記哪些請求屬於同一個任務。</p>
+            <p>沒有任務編號，管理員很難追蹤整串動作。</p>
+            <p>管理員也很難一次停止同一個任務的所有請求。</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 4. 互動模擬元件 -->
+    <section class="card" aria-labelledby="sim-heading">
+      <h2 id="sim-heading">4. 互動模擬：比較外洩風險</h2>
+      <div class="sim-notice">
+        <strong>注意：</strong>以下數字都是<strong>教學示意數字</strong>。這些數字幫助你理解各條件的差異。這些數字不是真實的安全事件統計資料。
+      </div>
+
+      <div class="sim-layout">
+        <!-- Controls -->
+        <div class="sim-controls">
+          <div class="control-group">
+            <label class="group-title">條件 A：憑證種類</label>
+            <div class="control-help">選擇代理人使用的憑證。</div>
+            <div class="segmented" role="group" aria-label="憑證種類">
+              <button type="button" class="seg-btn" data-cred="apikey">長期密鑰</button>
+              <button type="button" class="seg-btn active" data-cred="oauth">臨時通行證（OAuth）</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-title" for="ttlRange">參數 1：臨時通行證有效時間</label>
+            <div class="control-help">設定臨時通行證過多久會自動失效（單位：分鐘）。</div>
+            <div class="range-row">
+              <input type="range" id="ttlRange" min="5" max="120" step="5" value="10">
+              <span class="range-val" id="ttlVal">10 分鐘</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-title">條件 B：權限範圍等級</label>
+            <div class="control-help">決定壞人偷走憑證後能做多少事。</div>
+            <div class="segmented three" role="group" aria-label="權限範圍等級">
+              <button type="button" class="seg-btn active" data-scope="0.15">最小權限<br><small>(只讀今天)</small></button>
+              <button type="button" class="seg-btn" data-scope="0.5">一般權限<br><small>(讀寫行程)</small></button>
+              <button type="button" class="seg-btn" data-scope="1.0">完整權限<br><small>(含付款)</small></button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-title" for="callsRange">參數 2：每日外部呼叫次數</label>
+            <div class="control-help">設定代理人一天向外部服務發出幾次請求（單位：次/天）。</div>
+            <div class="range-row">
+              <input type="range" id="callsRange" min="5" max="100" step="5" value="20">
+              <span class="range-val" id="callsVal">20 次/天</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-title">條件 C：安全架構開關</label>
+            <div class="toggle-list">
+              <label class="check-card">
+                <input type="checkbox" id="gatewayToggle" checked>
+                <span>
+                  <span class="check-title">啟用代理閘道</span>
+                  <span class="check-desc">代理閘道統一檢查並擋下異常請求。</span>
+                </span>
+              </label>
+              <label class="check-card">
+                <input type="checkbox" id="killSwitchToggle">
+                <span>
+                  <span class="check-title">假設有即時作廢機制</span>
+                  <span class="check-desc">系統偵測異常後，在 1 分鐘內停用憑證。</span>
+                </span>
+              </label>
+              <label class="check-card">
+                <input type="checkbox" id="enterpriseToggle">
+                <span>
+                  <span class="check-title">啟用中央身分系統</span>
+                  <span class="check-desc">公司系統依規則核准，減少使用者按同意的次數。</span>
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div class="sim-results" aria-live="polite">
+          <div class="risk-banner low" id="riskBanner">
+            <div>
+              <div style="font-size: 13px; font-weight: 700;">外洩時示意風險等級</div>
+              <div style="font-size: 20px; font-weight: 800;" id="riskLabel">低風險</div>
+            </div>
+            <div class="risk-score" id="riskScore">1 <span style="font-size: 14px; font-weight: 600;">/ 100 分</span></div>
+          </div>
+
+          <div class="meter-track" aria-hidden="true">
+            <div class="meter-fill" id="riskMeter"></div>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric-box">
+              <div class="metric-label">最長暴露時間</div>
+              <div class="metric-value"><span id="exposureMinutes">10</span> <span class="metric-unit">分鐘</span></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">期間可波及請求</div>
+              <div class="metric-value"><span id="affectedCalls">1</span> <span class="metric-unit">次/天（上限）</span></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">長期密鑰外洩風險</div>
+              <div class="metric-value" id="secretRiskText" style="font-size: 17px;">無長期密鑰</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">使用者按同意的頻率</div>
+              <div class="metric-value" id="consentFatigueText" style="font-size: 17px;">較高（短效期需確認）</div>
+            </div>
+          </div>
+
+          <div class="summary-advice" id="adviceBox">
+            目前設定很安全。代理人只拿短效的臨時通行證，而且權限很小。加上代理閘道把關，外洩影響很快歸零。
+          </div>
+        </div>
+      </div>
+
+      <div class="rules-box">
+        <strong>參數意義、結果單位、計算規則與簡化假設：</strong>
+        <ul>
+          <li>
+            <strong>結果單位：</strong>
+            暴露時間的單位是「分鐘」。風險分數從 0 到 100 分，沒有物理單位。波及請求的單位是「次/天」。
+          </li>
+          <li>
+            <strong>最長暴露時間規則：</strong>
+            選臨時通行證時，暴露時間等於有效時間。若開啟即時作廢機制，暴露時間降為 1 分鐘。選長期密鑰時，我們簡化假設人工換鑰需要 1440 分鐘。若長期密鑰搭配即時作廢機制，我們簡化假設需 60 分鐘。
+          </li>
+          <li>
+            <strong>風險分數規則：</strong>
+            計算公式是 <code class="formula">min(100, 四捨五入(100 × 權限係數 × 時間係數 × 閘道係數 + 長期密鑰加成))</code>。
+            臨時通行證的權限係數是 0.15、0.50 或 1.00。長期密鑰缺乏精細限制，我們假設權限係數最低是 0.50。長期密鑰可永久複製，因此額外加上 25 分。時間係數等於 <code class="formula">min(1, 暴露時間 / 120)</code>。開啟代理閘道時，閘道係數是 0.60；關閉時是 1.00。0 到 20 分是低風險；21 到 55 分是中風險；56 到 100 分是高風險。
+          </li>
+          <li>
+            <strong>波及請求上限規則：</strong>
+            我們簡化假設請求平均分散在一天 1440 分鐘內。計算公式是 <code class="formula">無條件進位(每日次數 × min(1, 暴露時間 / 1440))</code>。
+          </li>
+          <li>
+            <strong>按同意頻率判斷：</strong>
+            用長期密鑰時，使用者幾乎不用按同意。用中央身分系統時，公司自動核准，按同意頻率極低。用短效臨時通行證時，使用者需要較常確認權限。
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      本頁面是單一 HTML 檔案。所有計算都在你的瀏覽器本機執行。本頁面不會傳送資料到外部伺服器。
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const state = {
+        cred: "oauth",
+        ttlMinutes: 10,
+        scopeFactor: 0.15,
+        dailyCalls: 20,
+        hasGateway: true,
+        hasKillSwitch: false,
+        hasEnterprise: false
+      };
+
+      const credButtons = document.querySelectorAll("[data-cred]");
+      const scopeButtons = document.querySelectorAll("[data-scope]");
+      const ttlRange = document.getElementById("ttlRange");
+      const ttlVal = document.getElementById("ttlVal");
+      const callsRange = document.getElementById("callsRange");
+      const callsVal = document.getElementById("callsVal");
+      const gatewayToggle = document.getElementById("gatewayToggle");
+      const killSwitchToggle = document.getElementById("killSwitchToggle");
+      const enterpriseToggle = document.getElementById("enterpriseToggle");
+
+      const riskBanner = document.getElementById("riskBanner");
+      const riskLabel = document.getElementById("riskLabel");
+      const riskScore = document.getElementById("riskScore");
+      const riskMeter = document.getElementById("riskMeter");
+      const exposureMinutesEl = document.getElementById("exposureMinutes");
+      const affectedCallsEl = document.getElementById("affectedCalls");
+      const secretRiskText = document.getElementById("secretRiskText");
+      const consentFatigueText = document.getElementById("consentFatigueText");
+      const adviceBox = document.getElementById("adviceBox");
+
+      function updateSimulator() {
+        let exposureMinutes;
+        if (state.cred === "oauth") {
+          ttlRange.disabled = false;
+          ttlVal.textContent = state.ttlMinutes + " 分鐘";
+          exposureMinutes = state.hasKillSwitch ? Math.min(state.ttlMinutes, 1) : state.ttlMinutes;
+          secretRiskText.textContent = "無長期密鑰";
+        } else {
+          ttlRange.disabled = true;
+          ttlVal.textContent = "不自動失效";
+          exposureMinutes = state.hasKillSwitch ? 60 : 1440;
+          secretRiskText.textContent = "有長期密鑰風險";
+        }
+
+        callsVal.textContent = state.dailyCalls + " 次/天";
+
+        const effectiveScope = state.cred === "apikey" ? Math.max(0.5, state.scopeFactor) : state.scopeFactor;
+        const staticPenalty = state.cred === "apikey" ? 25 : 0;
+        const timeFactor = Math.min(1, exposureMinutes / 120);
+        const gatewayFactor = state.hasGateway ? 0.6 : 1.0;
+        const score = Math.min(100, Math.round(100 * effectiveScope * timeFactor * gatewayFactor + staticPenalty));
+        const affectedCalls = Math.max(1, Math.ceil(state.dailyCalls * Math.min(1, exposureMinutes / 1440)));
+
+        exposureMinutesEl.textContent = String(exposureMinutes);
+        affectedCallsEl.textContent = String(affectedCalls);
+        riskScore.innerHTML = score + ' <span style="font-size: 14px; font-weight: 600;">/ 100 分</span>';
+        riskMeter.style.width = Math.max(4, score) + "%";
+
+        riskBanner.classList.remove("low", "mid", "high");
+        if (score <= 20) {
+          riskBanner.classList.add("low");
+          riskLabel.textContent = "低風險";
+          riskMeter.style.backgroundColor = "#15803d";
+        } else if (score <= 55) {
+          riskBanner.classList.add("mid");
+          riskLabel.textContent = "中風險";
+          riskMeter.style.backgroundColor = "#d97706";
+        } else {
+          riskBanner.classList.add("high");
+          riskLabel.textContent = "高風險";
+          riskMeter.style.backgroundColor = "#b91c1c";
+        }
+
+        if (state.cred === "apikey") {
+          consentFatigueText.textContent = "幾乎不用（但風險高）";
+        } else if (state.hasEnterprise) {
+          consentFatigueText.textContent = "極低（公司規則代審）";
+        } else if (state.ttlMinutes <= 15) {
+          consentFatigueText.textContent = "較高（短效期需確認）";
+        } else {
+          consentFatigueText.textContent = "中等（依任務確認）";
+        }
+
+        if (state.cred === "apikey") {
+          adviceBox.textContent =
+            "代理人現在使用長期密鑰。如果惡意文字騙走長期密鑰，外部服務不會自動停用它。建議你改用臨時通行證。";
+        } else if (score <= 20) {
+          adviceBox.textContent =
+            "目前設定很安全。代理人只拿短效的臨時通行證，而且權限很小。加上代理閘道把關，外洩影響很快歸零。";
+        } else if (score <= 55) {
+          adviceBox.textContent =
+            "目前屬於中等風險。你可以縮短有效時間，或改選最小權限。你也可以開啟代理閘道，觀察分數變化。";
+        } else {
+          adviceBox.textContent =
+            "目前風險偏高。臨時通行證的權限太大，而且有效時間太長。請縮短時間並縮小權限。";
+        }
+      }
+
+      credButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          credButtons.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          state.cred = btn.getAttribute("data-cred");
+          updateSimulator();
+        });
+      });
+
+      scopeButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          scopeButtons.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          state.scopeFactor = parseFloat(btn.getAttribute("data-scope"));
+          updateSimulator();
+        });
+      });
+
+      ttlRange.addEventListener("input", function () {
+        state.ttlMinutes = parseInt(ttlRange.value, 10);
+        updateSimulator();
+      });
+
+      callsRange.addEventListener("input", function () {
+        state.dailyCalls = parseInt(callsRange.value, 10);
+        updateSimulator();
+      });
+
+      gatewayToggle.addEventListener("change", function () {
+        state.hasGateway = gatewayToggle.checked;
+        updateSimulator();
+      });
+
+      killSwitchToggle.addEventListener("change", function () {
+        state.hasKillSwitch = killSwitchToggle.checked;
+        updateSimulator();
+      });
+
+      enterpriseToggle.addEventListener("change", function () {
+        state.hasEnterprise = enterpriseToggle.checked;
+        updateSimulator();
+      });
+
+      const detailsEls = document.querySelectorAll("#accordionList details");
+      document.getElementById("expandAllBtn").addEventListener("click", function () {
+        detailsEls.forEach(function (d) { d.open = true; });
+      });
+      document.getElementById("collapseAllBtn").addEventListener("click", function () {
+        detailsEls.forEach(function (d) { d.open = false; });
+      });
+
+      const glossaryTabs = document.querySelectorAll(".glossary-tab");
+      const glossaryCards = document.querySelectorAll(".glossary-card");
+      glossaryTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          glossaryTabs.forEach(function (t) { t.classList.remove("active"); });
+          tab.classList.add("active");
+          const filter = tab.getAttribute("data-filter");
+          glossaryCards.forEach(function (card) {
+            const matches = filter === "all" || card.getAttribute("data-category") === filter;
+            card.classList.toggle("hidden", !matches);
+          });
+        });
+      });
+
+      updateSimulator();
+    })();
+  </script>
+</body>
+</html>

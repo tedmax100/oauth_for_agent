@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transaction Tokens 互動指南</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f4fa;
+      --text: #182230;
+      --text-muted: #4b5a6e;
+      --border: #d7e0ec;
+      --primary: #1d4ed8;
+      --primary-soft: #e8f0fe;
+      --accent: #0f766e;
+      --accent-soft: #e6f6f4;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --shadow: 0 6px 20px rgba(24, 34, 48, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 16px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, #0f172a, #1d4ed8 65%, #0f766e);
+      color: #ffffff;
+      padding: 28px 24px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(23px, 4vw, 33px);
+      line-height: 1.3;
+    }
+
+    header.hero p {
+      margin: 0;
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.94);
+      max-width: 720px;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 21px;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0 0 10px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .lead-box {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .compare-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--surface-alt);
+    }
+
+    .compare-item.old {
+      background: #fff7f7;
+      border-color: #f3c5c5;
+    }
+
+    .compare-item.blind {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .compare-item.new {
+      background: #f2fbf8;
+      border-color: #b7e4d8;
+    }
+
+    .compare-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .old .compare-tag {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .blind .compare-tag {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .new .compare-tag {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .diagram-wrap {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      min-width: 650px;
+      height: auto;
+    }
+
+    .diagram-note {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Accordion */
+    .details-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button.ghost-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 40px;
+    }
+
+    button.ghost-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .accordion-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    details.topic-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    details.topic-item[open] {
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.08);
+    }
+
+    details.topic-item summary {
+      list-style: none;
+      padding: 14px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 48px;
+      background: var(--surface);
+    }
+
+    details.topic-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.topic-item summary::after {
+      content: "＋";
+      font-size: 18px;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    details.topic-item[open] summary::after {
+      content: "－";
+    }
+
+    .topic-body {
+      padding: 12px 16px 16px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--surface-alt);
+    }
+
+    .topic-body strong {
+      color: var(--text);
+    }
+
+    .term-chip {
+      display: inline-block;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 7px;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    /* Simulator */
+    .sim-notice {
+      background: var(--warn-soft);
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .sim-controls {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .control-group label.group-title {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .control-help {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 46px;
+      text-align: center;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      height: 28px;
+      cursor: pointer;
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .range-val {
+      min-width: 96px;
+      text-align: right;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--primary);
+    }
+
+    .toggle-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .check-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .check-card input {
+      margin-top: 4px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .check-card.disabled {
+      opacity: 0.55;
+    }
+
+    .check-title {
+      font-weight: 700;
+      font-size: 14px;
+      display: block;
+    }
+
+    .check-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .sim-results {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--surface);
+      display: grid;
+      gap: 14px;
+    }
+
+    .risk-banner {
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .risk-banner.low {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .risk-banner.mid {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .risk-banner.high {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .risk-score {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 12px;
+      background: #e5ebf3;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .metric-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .metric-unit {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .summary-advice {
+      background: var(--primary-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .rules-box {
+      margin-top: 18px;
+      border-top: 1px dashed var(--border);
+      padding-top: 16px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .rules-box ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    .rules-box li {
+      margin-bottom: 8px;
+    }
+
+    code.formula {
+      background: var(--surface-alt);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .compare-grid,
+      .sim-layout,
+      .metric-grid,
+      .segmented {
+        grid-template-columns: 1fr;
+      }
+
+      header.hero {
+        padding: 22px 18px;
+      }
+
+      section.card {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <span class="badge">初學者互動指南</span>
+      <h1>Transaction Tokens（交易憑證）</h1>
+      <p>
+        使用者進入公司系統後，請求常要經過好幾個內部服務。<br>
+        交易憑證是專為公司內部接力傳遞設計的短效憑證。<br>
+        這個網頁用圖解和模擬器說明原因。
+      </p>
+    </header>
+
+    <!-- 1. 核心概念白話說明 -->
+    <section class="card" aria-labelledby="concept-heading">
+      <h2 id="concept-heading">1. 核心概念：入口換證再接力</h2>
+      <div class="lead-box">
+        <p><strong>Transaction Tokens</strong> 是一份網路標準草案。</p>
+        <p>本網頁將它稱為<strong>交易憑證</strong>。</p>
+        <p><strong>外部通行證</strong>是使用者帶進公司系統的權限憑證。</p>
+        <p><strong>交易憑證</strong>是在公司內部傳遞的短效電子憑證。</p>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-item old">
+          <span class="compare-tag">舊做法 A（風險高）</span>
+          <h3>轉送外部通行證</h3>
+          <p><strong>入口閘道</strong>把外部通行證直接交給所有<strong>內部服務</strong>。</p>
+          <p>內部服務是公司裡各自負責工作的程式。</p>
+          <p>只要一個內部服務外洩憑證，壞人就拿到太大權限。</p>
+        </div>
+        <div class="compare-item blind">
+          <span class="compare-tag">舊做法 B（缺乏資訊）</span>
+          <h3>拿掉憑證直接呼叫</h3>
+          <p>入口閘道收下外部通行證，但不往下傳任何憑證。</p>
+          <p>結果，後方的內部服務不知道哪位使用者發起請求。</p>
+          <p>內部服務也無法檢查這筆動作是否符合原本目的。</p>
+        </div>
+        <div class="compare-item new">
+          <span class="compare-tag">新做法（較安全）</span>
+          <h3>換發交易憑證</h3>
+          <p>入口閘道向<strong>憑證服務</strong>換發一張交易憑證。</p>
+          <p>憑證服務是專門發放交易憑證的內部系統。</p>
+          <p>內部服務只看交易憑證，永遠看不到外部通行證。</p>
+        </div>
+      </div>
+
+      <div class="diagram-wrap" aria-label="Transaction Tokens 運作示意圖">
+        <svg viewBox="0 0 840 270" role="img" aria-labelledby="svg-title">
+          <title id="svg-title">Transaction Tokens 換證與內部接力圖</title>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+            </marker>
+          </defs>
+
+          <!-- Boundary -->
+          <rect x="200" y="14" width="620" height="242" rx="14" fill="#ffffff" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5" />
+          <text x="510" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="#475569">公司內部信任範圍（外部通行證停在入口）</text>
+
+          <!-- Boxes -->
+          <rect x="18" y="96" width="142" height="68" rx="12" fill="#dbeafe" stroke="#3b82f6" stroke-width="2" />
+          <text x="89" y="125" text-anchor="middle" font-size="16" font-weight="700" fill="#1e3a8a">使用者</text>
+          <text x="89" y="147" text-anchor="middle" font-size="12" fill="#1e40af">（帶外部通行證）</text>
+
+          <rect x="225" y="96" width="146" height="68" rx="12" fill="#ffedd5" stroke="#f97316" stroke-width="2" />
+          <text x="298" y="125" text-anchor="middle" font-size="16" font-weight="700" fill="#7c2d12">入口閘道</text>
+          <text x="298" y="147" text-anchor="middle" font-size="12" fill="#9a3412">（檢查並換證）</text>
+
+          <rect x="225" y="184" width="146" height="58" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2" />
+          <text x="298" y="210" text-anchor="middle" font-size="15" font-weight="700" fill="#4c1d95">憑證服務</text>
+          <text x="298" y="229" text-anchor="middle" font-size="12" fill="#5b21b6">（發交易憑證）</text>
+
+          <rect x="448" y="96" width="144" height="68" rx="12" fill="#dcfce7" stroke="#22c55e" stroke-width="2" />
+          <text x="520" y="125" text-anchor="middle" font-size="16" font-weight="700" fill="#14532d">訂單服務</text>
+          <text x="520" y="147" text-anchor="middle" font-size="12" fill="#166534">（內部服務 1）</text>
+
+          <rect x="652" y="96" width="144" height="68" rx="12" fill="#dcfce7" stroke="#22c55e" stroke-width="2" />
+          <text x="724" y="125" text-anchor="middle" font-size="16" font-weight="700" fill="#14532d">付款服務</text>
+          <text x="724" y="147" text-anchor="middle" font-size="12" fill="#166534">（內部服務 2）</text>
+
+          <!-- Arrows -->
+          <line x1="160" y1="130" x2="221" y2="130" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)" />
+          <text x="190" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">1. 外部</text>
+          <text x="190" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">通行證</text>
+
+          <line x1="274" y1="164" x2="274" y2="181" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+          <text x="266" y="177" text-anchor="end" font-size="11" font-weight="700" fill="#1e293b">2. 換證</text>
+
+          <line x1="322" y1="184" x2="322" y2="167" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow)" />
+          <text x="330" y="178" text-anchor="start" font-size="11" font-weight="700" fill="#1d4ed8">3. 發憑證</text>
+
+          <line x1="371" y1="130" x2="444" y2="130" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arrow)" />
+          <text x="408" y="118" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">4. 交易憑證</text>
+
+          <line x1="592" y1="130" x2="648" y2="130" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#arrow)" />
+          <text x="620" y="118" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">5. 接力</text>
+
+          <text x="585" y="210" text-anchor="middle" font-size="13" font-weight="600" fill="#475569">交易憑證帶簽章，內部服務各自本地驗證。</text>
+        </svg>
+        <p class="diagram-note">
+          實線箭頭代表步驟 1 到步驟 5 的呼叫方向。虛線框代表公司內部範圍，外部通行證不會進入這個範圍。
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. 可點開查看的段落說明 -->
+    <section class="card" aria-labelledby="details-heading">
+      <div class="details-toolbar">
+        <h2 id="details-heading" style="margin: 0;">2. 點開查看細節</h2>
+        <div class="btn-row">
+          <button type="button" class="ghost-btn" id="expandAllBtn">全部展開</button>
+          <button type="button" class="ghost-btn" id="collapseAllBtn">全部收合</button>
+        </div>
+      </div>
+
+      <div class="accordion-list" id="accordionList">
+        <details class="topic-item" open>
+          <summary>為什麼不能直接把外部通行證轉給內部服務？</summary>
+          <div class="topic-body">
+            <p>外部通行證通常有較高的權限與較長的有效時間。</p>
+            <p>一個請求可能經過五到十個內部服務。</p>
+            <p>只要其中一個內部服務不小心把外部通行證寫進紀錄檔，風險就擴大。</p>
+            <p>壞人拿到這張外部通行證後，就能直接操作其他功能。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>交易憑證裡面記錄哪些關鍵資訊？</summary>
+          <div class="topic-body">
+            <span class="term-chip">關鍵欄位：txn、purp、tctx / rctx</span>
+            <p><strong>使用者身分（sub）</strong>：寫明這次請求代表哪位使用者。</p>
+            <p><strong>交易編號（txn）</strong>：為整串內部呼叫貼上同一張任務號碼。</p>
+            <p><strong>任務目的（purp）</strong>：寫明這次動作要做什麼，例如「結帳」。</p>
+            <p><strong>不可變內容（tctx）</strong>：鎖住不能中途修改的重要交易條件。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>入口閘道怎麼跟憑證服務換證？</summary>
+          <div class="topic-body">
+            <span class="term-chip">對應標準：RFC 8693（Token Exchange）</span>
+            <p>入口閘道先驗證使用者帶來的外部通行證。</p>
+            <p>接著，入口閘道使用標準的「憑證交換」協議呼叫憑證服務。</p>
+            <p>憑證服務確認資格後，簽發一張短效的交易憑證。</p>
+            <p>這張交易憑證通常在幾分鐘內就會自動失效。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>為什麼中間的內部服務無法偷改憑證？</summary>
+          <div class="topic-body">
+            <span class="term-chip">保護機制：JWT 數位簽章</span>
+            <p>交易憑證使用<strong>數位簽章</strong>封裝內容。</p>
+            <p>數位簽章就像憑證服務蓋上去的防偽印章。</p>
+            <p>內部服務只有檢查簽章的公鑰，沒有蓋章的私鑰。</p>
+            <p>如果有人偷改使用者名稱或目的，下一個服務立刻就會驗出錯誤。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>交易憑證和 OAuth for Agent 有什麼關聯？</summary>
+          <div class="topic-body">
+            <p>AI 代理人常把一個大任務拆成好幾個系統呼叫。</p>
+            <p>這正需要清楚的<strong>交易編號</strong>把整串動作連起來。</p>
+            <p>交易憑證也能限制時間與目的，縮小單一工具出錯的傷害。</p>
+            <p>因此，這個設計也常延伸到代理人的多步驟任務中。</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 3. 互動模擬元件 -->
+    <section class="card" aria-labelledby="sim-heading">
+      <h2 id="sim-heading">3. 互動模擬：比較內部接力風險</h2>
+      <div class="sim-notice">
+        <strong>注意：</strong>以下數字都是<strong>教學示意數字</strong>。這些數字幫助你比較三種做法的差異。這些數字不是真實系統的統計資料。
+      </div>
+
+      <div class="sim-layout">
+        <!-- Controls -->
+        <div class="sim-controls">
+          <div class="control-group">
+            <label class="group-title">條件 A：內部傳遞方式</label>
+            <div class="control-help">選擇入口閘道如何把請求交給後方的內部服務。</div>
+            <div class="segmented" role="group" aria-label="內部傳遞方式">
+              <button type="button" class="seg-btn" data-mode="forward">轉送外部通行證</button>
+              <button type="button" class="seg-btn" data-mode="drop">拿掉憑證直接呼叫</button>
+              <button type="button" class="seg-btn active" data-mode="txn">換發交易憑證</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-title" for="servicesRange">參數 1：內部服務串接數量</label>
+            <div class="control-help">這筆請求在公司內部經過幾個服務（單位：個）。</div>
+            <div class="range-row">
+              <input type="range" id="servicesRange" min="2" max="20" step="1" value="6">
+              <span class="range-val" id="servicesVal">6 個</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-title" for="ttlRange">參數 2：交易憑證有效時間</label>
+            <div class="control-help">設定交易憑證過多久會自動失效（單位：分鐘）。</div>
+            <div class="range-row">
+              <input type="range" id="ttlRange" min="1" max="30" step="1" value="5">
+              <span class="range-val" id="ttlVal">5 分鐘</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-title">條件 B：安全欄位開關</label>
+            <div class="toggle-list">
+              <label class="check-card" id="purposeCard">
+                <input type="checkbox" id="purposeToggle" checked>
+                <span>
+                  <span class="check-title">鎖定任務目的與不可變內容（purp + tctx）</span>
+                  <span class="check-desc">限制憑證只能用於這次目的，防止中途偷改。</span>
+                </span>
+              </label>
+              <label class="check-card">
+                <input type="checkbox" id="txnIdToggle" checked>
+                <span>
+                  <span class="check-title">寫入統一交易編號（txn）</span>
+                  <span class="check-desc">讓所有內部服務在紀錄中留下同一組號碼。</span>
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div class="sim-results" aria-live="polite">
+          <div class="risk-banner low" id="riskBanner">
+            <div>
+              <div style="font-size: 13px; font-weight: 700;">內部接力示意風險等級</div>
+              <div style="font-size: 20px; font-weight: 800;" id="riskLabel">低風險</div>
+            </div>
+            <div class="risk-score" id="riskScore">15 <span style="font-size: 14px; font-weight: 600;">/ 100 分</span></div>
+          </div>
+
+          <div class="meter-track" aria-hidden="true">
+            <div class="meter-fill" id="riskMeter"></div>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric-box">
+              <div class="metric-label">接觸外部通行證的服務</div>
+              <div class="metric-value"><span id="exposedServices">1</span> <span class="metric-unit">個</span></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">內部憑證有效視窗</div>
+              <div class="metric-value"><span id="internalTtl">5</span> <span class="metric-unit">分鐘</span></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">外部通行證外洩面</div>
+              <div class="metric-value" id="externalSurfaceText" style="font-size: 17px;">僅入口閘道（最小）</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">身分與目的追蹤</div>
+              <div class="metric-value" id="traceabilityText" style="font-size: 17px;">完整且不可竄改</div>
+            </div>
+          </div>
+
+          <div class="summary-advice" id="adviceBox">
+            目前設定很安全。外部通行證只停在入口閘道。內部服務使用 5 分鐘失效的交易憑證，而且目的與交易編號都有記錄。
+          </div>
+        </div>
+      </div>
+
+      <div class="rules-box">
+        <strong>參數意義、結果單位、計算規則與簡化假設：</strong>
+        <ul>
+          <li>
+            <strong>結果單位：</strong>
+            接觸服務數的單位是「個」。有效視窗的單位是「分鐘」。示意風險分數從 0 到 100 分，沒有物理單位。
+          </li>
+          <li>
+            <strong>接觸外部通行證的服務數：</strong>
+            選「轉送外部通行證」時，數量是 <code class="formula">1 + 內部服務數量</code>（入口閘道加上全部內部服務）。另外兩種方式只讓「入口閘道」接觸外部通行證，因此數量固定是 1 個。
+          </li>
+          <li>
+            <strong>內部憑證有效視窗：</strong>
+            選「換發交易憑證」時，視窗等於你設定的有效時間（1–30 分鐘）。選「轉送外部通行證」時，我們簡化假設外部通行證還剩 60 分鐘效期。選「拿掉憑證直接呼叫」時，內部沒有憑證，視窗顯示 0 分鐘。
+          </li>
+          <li>
+            <strong>風險分數計算規則：</strong>
+            <ul>
+              <li>轉送外部通行證：<code class="formula">min(100, 45 + 服務數量 × 2 + 缺txn加5 + 缺purp加10)</code>。</li>
+              <li>拿掉憑證直接呼叫：<code class="formula">min(100, 四捨五入(60 + 服務數量 × 1.5 + 缺txn加10))</code>。這個模式沒有憑證，無法使用目的鎖定。</li>
+              <li>換發交易憑證：<code class="formula">min(100, 四捨五入(8 + 效期 × 0.8 + 服務數量 × 0.5 + 缺purp加18 + 缺txn加8))</code>。</li>
+              <li>分級標準：0 到 24 分是低風險；25 到 54 分是中風險；55 到 100 分是高風險。</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      本頁面是單一 HTML 檔案。所有計算都在你的瀏覽器本機執行。本頁面不會傳送資料到外部伺服器。
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const state = {
+        mode: "txn",
+        services: 6,
+        ttlMinutes: 5,
+        hasPurpose: true,
+        hasTxnId: true
+      };
+
+      const modeButtons = document.querySelectorAll("[data-mode]");
+      const servicesRange = document.getElementById("servicesRange");
+      const servicesVal = document.getElementById("servicesVal");
+      const ttlRange = document.getElementById("ttlRange");
+      const ttlVal = document.getElementById("ttlVal");
+      const purposeCard = document.getElementById("purposeCard");
+      const purposeToggle = document.getElementById("purposeToggle");
+      const txnIdToggle = document.getElementById("txnIdToggle");
+
+      const riskBanner = document.getElementById("riskBanner");
+      const riskLabel = document.getElementById("riskLabel");
+      const riskScore = document.getElementById("riskScore");
+      const riskMeter = document.getElementById("riskMeter");
+      const exposedServicesEl = document.getElementById("exposedServices");
+      const internalTtlEl = document.getElementById("internalTtl");
+      const externalSurfaceText = document.getElementById("externalSurfaceText");
+      const traceabilityText = document.getElementById("traceabilityText");
+      const adviceBox = document.getElementById("adviceBox");
+
+      function updateSimulator() {
+        servicesVal.textContent = state.services + " 個";
+
+        let exposedServices = 1;
+        let internalTtl = 0;
+        let score = 0;
+
+        if (state.mode === "txn") {
+          ttlRange.disabled = false;
+          ttlVal.textContent = state.ttlMinutes + " 分鐘";
+          purposeToggle.disabled = false;
+          purposeCard.classList.remove("disabled");
+
+          exposedServices = 1;
+          internalTtl = state.ttlMinutes;
+          score = Math.min(
+            100,
+            Math.round(
+              8 +
+                state.ttlMinutes * 0.8 +
+                state.services * 0.5 +
+                (state.hasPurpose ? 0 : 18) +
+                (state.hasTxnId ? 0 : 8)
+            )
+          );
+          externalSurfaceText.textContent = "僅入口閘道（最小）";
+
+          if (state.hasPurpose && state.hasTxnId) {
+            traceabilityText.textContent = "完整且不可竄改";
+          } else {
+            traceabilityText.textContent = "部分可追蹤（建議全開）";
+          }
+        } else if (state.mode === "forward") {
+          ttlRange.disabled = true;
+          ttlVal.textContent = "沿用外部 60 分鐘";
+          purposeToggle.disabled = false;
+          purposeCard.classList.remove("disabled");
+
+          exposedServices = 1 + state.services;
+          internalTtl = 60;
+          score = Math.min(
+            100,
+            45 +
+              state.services * 2 +
+              (state.hasTxnId ? 0 : 5) +
+              (state.hasPurpose ? 0 : 10)
+          );
+          externalSurfaceText.textContent = "全部內部服務皆暴露";
+          traceabilityText.textContent = state.hasTxnId ? "可追蹤（但曝險大）" : "追蹤困難";
+        } else {
+          ttlRange.disabled = true;
+          ttlVal.textContent = "無內部憑證";
+          purposeToggle.disabled = true;
+          purposeCard.classList.add("disabled");
+
+          exposedServices = 1;
+          internalTtl = 0;
+          score = Math.min(
+            100,
+            Math.round(60 + state.services * 1.5 + (state.hasTxnId ? 0 : 10))
+          );
+          externalSurfaceText.textContent = "僅入口閘道（最小）";
+          traceabilityText.textContent = state.hasTxnId ? "僅有編號，缺使用者身分" : "缺乏身分與目的";
+        }
+
+        exposedServicesEl.textContent = String(exposedServices);
+        internalTtlEl.textContent = String(internalTtl);
+        riskScore.innerHTML = score + ' <span style="font-size: 14px; font-weight: 600;">/ 100 分</span>';
+        riskMeter.style.width = Math.max(4, score) + "%";
+
+        riskBanner.classList.remove("low", "mid", "high");
+        if (score <= 24) {
+          riskBanner.classList.add("low");
+          riskLabel.textContent = "低風險";
+          riskMeter.style.backgroundColor = "#15803d";
+        } else if (score <= 54) {
+          riskBanner.classList.add("mid");
+          riskLabel.textContent = "中風險";
+          riskMeter.style.backgroundColor = "#d97706";
+        } else {
+          riskBanner.classList.add("high");
+          riskLabel.textContent = "高風險";
+          riskMeter.style.backgroundColor = "#b91c1c";
+        }
+
+        if (state.mode === "forward") {
+          adviceBox.textContent =
+            "目前把外部通行證轉給所有內部服務。服務越多，外部通行證外洩的機會越高。建議你改用交易憑證。";
+        } else if (state.mode === "drop") {
+          adviceBox.textContent =
+            "目前拿掉憑證直接呼叫。雖然外部通行證沒有外洩，但是內部服務不知道使用者是誰，也無法檢查目的。";
+        } else if (score <= 24) {
+          adviceBox.textContent =
+            "目前設定很安全。外部通行證只停在入口閘道。內部服務使用短效交易憑證，而且目的與交易編號都受保護。";
+        } else if (score <= 54) {
+          adviceBox.textContent =
+            "目前屬於中等風險。你可以縮短交易憑證的有效時間，或開啟目的鎖定與交易編號，降低分數。";
+        } else {
+          adviceBox.textContent =
+            "目前風險偏高。交易憑證的有效時間太長，而且缺少目的鎖定與交易編號保護。";
+        }
+      }
+
+      modeButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          modeButtons.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          state.mode = btn.getAttribute("data-mode");
+          updateSimulator();
+        });
+      });
+
+      servicesRange.addEventListener("input", function () {
+        state.services = parseInt(servicesRange.value, 10);
+        updateSimulator();
+      });
+
+      ttlRange.addEventListener("input", function () {
+        state.ttlMinutes = parseInt(ttlRange.value, 10);
+        updateSimulator();
+      });
+
+      purposeToggle.addEventListener("change", function () {
+        state.hasPurpose = purposeToggle.checked;
+        updateSimulator();
+      });
+
+      txnIdToggle.addEventListener("change", function () {
+        state.hasTxnId = txnIdToggle.checked;
+        updateSimulator();
+      });
+
+      const detailsEls = document.querySelectorAll("#accordionList details");
+      document.getElementById("expandAllBtn").addEventListener("click", function () {
+        detailsEls.forEach(function (d) { d.open = true; });
+      });
+      document.getElementById("collapseAllBtn").addEventListener("click", function () {
+        detailsEls.forEach(function (d) { d.open = false; });
+      });
+
+      updateSimulator();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Identity Assertion JWT Authorization Grant（ID-JAG）互動指南</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f4fa;
+      --text: #182230;
+      --text-muted: #4b5a6e;
+      --border: #d7e0ec;
+      --primary: #1d4ed8;
+      --primary-soft: #e8f0fe;
+      --accent: #0f766e;
+      --accent-soft: #e6f6f4;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --shadow: 0 6px 20px rgba(24, 34, 48, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 16px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, #1e293b, #1d4ed8 62%, #0f766e);
+      color: #ffffff;
+      padding: 28px 24px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(22px, 3.8vw, 31px);
+      line-height: 1.3;
+    }
+
+    header.hero p {
+      margin: 0;
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.94);
+      max-width: 740px;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 21px;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0 0 10px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .lead-box {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .compare-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--surface-alt);
+    }
+
+    .compare-item.old {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .compare-item.secret {
+      background: #fff7f7;
+      border-color: #f3c5c5;
+    }
+
+    .compare-item.new {
+      background: #f2fbf8;
+      border-color: #b7e4d8;
+    }
+
+    .compare-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .old .compare-tag {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .secret .compare-tag {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .new .compare-tag {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .diagram-wrap {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      min-width: 660px;
+      height: auto;
+    }
+
+    .diagram-note {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Accordion */
+    .details-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button.ghost-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 40px;
+    }
+
+    button.ghost-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .accordion-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    details.topic-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    details.topic-item[open] {
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.08);
+    }
+
+    details.topic-item summary {
+      list-style: none;
+      padding: 14px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 48px;
+      background: var(--surface);
+    }
+
+    details.topic-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.topic-item summary::after {
+      content: "＋";
+      font-size: 18px;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    details.topic-item[open] summary::after {
+      content: "－";
+    }
+
+    .topic-body {
+      padding: 12px 16px 16px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--surface-alt);
+    }
+
+    .topic-body strong {
+      color: var(--text);
+    }
+
+    .term-chip {
+      display: inline-block;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 7px;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    /* Simulator */
+    .sim-notice {
+      background: var(--warn-soft);
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .sim-controls {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .control-group label.group-title {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .control-help {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 46px;
+      text-align: center;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      height: 28px;
+      cursor: pointer;
+    }
+
+    .range-val {
+      min-width: 96px;
+      text-align: right;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--primary);
+    }
+
+    .toggle-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .check-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .check-card input {
+      margin-top: 4px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .check-card.disabled {
+      opacity: 0.55;
+    }
+
+    .check-title {
+      font-weight: 700;
+      font-size: 14px;
+      display: block;
+    }
+
+    .check-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .sim-results {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--surface);
+      display: grid;
+      gap: 14px;
+    }
+
+    .risk-banner {
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .risk-banner.low {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .risk-banner.mid {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .risk-banner.high {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .risk-score {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 12px;
+      background: #e5ebf3;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .metric-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .metric-unit {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .summary-advice {
+      background: var(--primary-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .rules-box {
+      margin-top: 18px;
+      border-top: 1px dashed var(--border);
+      padding-top: 16px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .rules-box ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    .rules-box li {
+      margin-bottom: 8px;
+    }
+
+    code.formula {
+      background: var(--surface-alt);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .compare-grid,
+      .sim-layout,
+      .metric-grid,
+      .segmented {
+        grid-template-columns: 1fr;
+      }
+
+      header.hero {
+        padding: 22px 18px;
+      }
+
+      section.card {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <span class="badge">初學者互動指南</span>
+      <h1>Identity Assertion JWT Authorization Grant（ID-JAG）</h1>
+      <p>
+        在公司裡，軟體和代理人常要跨系統拿資料。<br>
+        員工不想一直按同意，管理員也想管住權限。<br>
+        這份標準草案讓公司的中央身分系統統一核准跨系統授權。
+      </p>
+    </header>
+
+    <!-- 1. 核心概念白話說明 -->
+    <section class="card" aria-labelledby="concept-heading">
+      <h2 id="concept-heading">1. 核心概念：由公司中央系統代審</h2>
+      <div class="lead-box">
+        <p><strong>Identity Assertion JWT Authorization Grant</strong> 簡稱 <strong>ID-JAG</strong>。</p>
+        <p>大家也常把這套機制稱為<strong>跨系統存取（Cross-App Access）</strong>。</p>
+        <p><strong>中央身分系統</strong>是公司統一管理員工帳號與規則的系統。</p>
+        <p><strong>身分斷言憑證</strong>是中央身分系統簽發的短期證明，用來告訴別的系統「公司允許這筆存取」。</p>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-item old">
+          <span class="compare-tag">舊做法 A（重複打擾）</span>
+          <h3>每次都請員工按同意</h3>
+          <p>系統 A 想讀取系統 B，每次都要跳出同意視窗。</p>
+          <p>員工點太多次會感到疲乏，最後直接隨便按同意。</p>
+          <p>公司管理員也很難在單一後台看清所有授權關係。</p>
+        </div>
+        <div class="compare-item secret">
+          <span class="compare-tag">舊做法 B（風險最高）</span>
+          <h3>私下共用長期密鑰</h3>
+          <p>工程師或員工直接把長期密鑰貼進工具或代理人裡。</p>
+          <p>一旦長期密鑰外洩，壞人能長期存取整個外部系統。</p>
+          <p>管理員無法知道誰在使用這組密鑰。</p>
+        </div>
+        <div class="compare-item new">
+          <span class="compare-tag">ID-JAG 做法（集中治理）</span>
+          <h3>中央身分系統兩段換證</h3>
+          <p>員工只需先登入公司使用的<strong>中央身分系統</strong>。</p>
+          <p>系統 A 向中央身分系統申請一張<strong>身分斷言憑證（ID-JAG）</strong>。</p>
+          <p>系統 A 再拿這張憑證向系統 B 換取臨時通行證。</p>
+        </div>
+      </div>
+
+      <div class="diagram-wrap" aria-label="ID-JAG 運作示意圖">
+        <svg viewBox="0 0 840 285" role="img" aria-labelledby="svg-title">
+          <title id="svg-title">ID-JAG 兩段換證流程示意圖</title>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+            </marker>
+          </defs>
+
+          <!-- Boxes -->
+          <rect x="20" y="28" width="146" height="66" rx="12" fill="#dbeafe" stroke="#3b82f6" stroke-width="2" />
+          <text x="93" y="56" text-anchor="middle" font-size="16" font-weight="700" fill="#1e3a8a">員工</text>
+          <text x="93" y="78" text-anchor="middle" font-size="12" fill="#1e40af">（登入公司帳號）</text>
+
+          <rect x="20" y="185" width="154" height="70" rx="12" fill="#dcfce7" stroke="#22c55e" stroke-width="2" />
+          <text x="97" y="214" text-anchor="middle" font-size="15" font-weight="700" fill="#14532d">系統 A / 代理人</text>
+          <text x="97" y="236" text-anchor="middle" font-size="12" fill="#166534">（想存取系統 B）</text>
+
+          <rect x="315" y="28" width="186" height="68" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2" />
+          <text x="408" y="56" text-anchor="middle" font-size="16" font-weight="700" fill="#4c1d95">中央身分系統</text>
+          <text x="408" y="78" text-anchor="middle" font-size="12" fill="#5b21b6">（公司規則審查・發 ID-JAG）</text>
+
+          <rect x="640" y="28" width="176" height="68" rx="12" fill="#ffedd5" stroke="#f97316" stroke-width="2" />
+          <text x="728" y="56" text-anchor="middle" font-size="15" font-weight="700" fill="#7c2d12">系統 B 授權主機</text>
+          <text x="728" y="78" text-anchor="middle" font-size="12" fill="#9a3412">（驗 ID-JAG・發通行證）</text>
+
+          <rect x="640" y="185" width="176" height="70" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="2" />
+          <text x="728" y="214" text-anchor="middle" font-size="16" font-weight="700" fill="#1e293b">系統 B（外部服務）</text>
+          <text x="728" y="236" text-anchor="middle" font-size="12" fill="#475569">（提供實際資料）</text>
+
+          <!-- Flow arrows -->
+          <line x1="166" y1="54" x2="311" y2="54" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)" />
+          <text x="238" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">1. 登入取得會話</text>
+
+          <line x1="95" y1="94" x2="95" y2="181" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+          <text x="103" y="142" font-size="12" font-weight="700" fill="#1e293b">使用系統 A</text>
+
+          <line x1="168" y1="185" x2="340" y2="99" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)" />
+          <text x="222" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b" transform="rotate(-26 222 128)">2. 換取 ID-JAG</text>
+
+          <line x1="382" y1="99" x2="174" y2="205" stroke="#1d4ed8" stroke-width="2.3" marker-end="url(#arrow)" />
+          <text x="295" y="171" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8" transform="rotate(-26 295 171)">3. 發身分斷言憑證</text>
+
+          <line x1="174" y1="212" x2="637" y2="85" stroke="#1d4ed8" stroke-width="2.3" marker-end="url(#arrow)" />
+          <text x="456" y="154" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8" transform="rotate(-15 456 154)">4. 用 ID-JAG 換通行證</text>
+
+          <line x1="654" y1="99" x2="177" y2="232" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrow)" />
+          <text x="486" y="182" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e" transform="rotate(-15 486 182)">5. 回傳臨時通行證</text>
+
+          <line x1="174" y1="238" x2="636" y2="238" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)" />
+          <text x="405" y="256" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">6. 持臨時通行證呼叫系統 B</text>
+
+          <!-- Non-sequential trust relationship -->
+          <line x1="501" y1="62" x2="636" y2="62" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5" />
+          <text x="568" y="48" text-anchor="middle" font-size="12" font-weight="600" fill="#475569">預先信任簽章（無順序）</text>
+        </svg>
+        <p class="diagram-note">
+          實線箭頭代表步驟 1 到步驟 6 的操作順序。虛線代表系統 B 預先信任中央身分系統的數位簽章，沒有先後順序。
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. 可點開查看的段落說明 -->
+    <section class="card" aria-labelledby="details-heading">
+      <div class="details-toolbar">
+        <h2 id="details-heading" style="margin: 0;">2. 點開查看細節</h2>
+        <div class="btn-row">
+          <button type="button" class="ghost-btn" id="expandAllBtn">全部展開</button>
+          <button type="button" class="ghost-btn" id="collapseAllBtn">全部收合</button>
+        </div>
+      </div>
+
+      <div class="accordion-list" id="accordionList">
+        <details class="topic-item" open>
+          <summary>為什麼大家說「同意疲勞」很危險？</summary>
+          <div class="topic-body">
+            <p>公司在日常工作中會用到很多不同的軟體與代理人。</p>
+            <p>如果每次跨系統連線都要員工按同意，員工很快就會煩躁。</p>
+            <p>員工常常不看清楚權限內容，直接按下同意按鈕。</p>
+            <p>壞人可能趁這個機會，誘騙員工核准過大的權限。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>ID-JAG 為什麼分成「兩段換證」？</summary>
+          <div class="topic-body">
+            <span class="term-chip">底層組合：RFC 8693 + RFC 7523</span>
+            <p>第一段使用<strong>憑證交換（RFC 8693）</strong>。</p>
+            <p>系統 A 拿員工的登入憑證，向公司中央身分系統換取 ID-JAG。</p>
+            <p>第二段使用 <strong>JWT 授權（RFC 7523）</strong>。</p>
+            <p>系統 A 把這張 ID-JAG 交給系統 B 的授權主機，換取系統 B 的臨時通行證。</p>
+            <p>這樣設計就能重複使用現有標準，不必重新發明整套協議。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>公司管理員怎麼透過 ID-JAG 管住所有連線？</summary>
+          <div class="topic-body">
+            <span class="term-chip">核心價值：集中治理與防範影子 AI</span>
+            <p>系統 A 要跨去存取系統 B 前，一定要先經過中央身分系統。</p>
+            <p>管理員在中央身分系統設定規則，只放行核可的軟體組合。</p>
+            <p>如果有未經核准的 AI 工具想偷連公司資料，中央身分系統會直接拒絕。</p>
+            <p>員工離職或系統停用時，管理員也能在同一個地方一次收回權限。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>系統 B 為什麼不用個別認識每一個系統 A？</summary>
+          <div class="topic-body">
+            <span class="term-chip">架構好處：解耦信任關係</span>
+            <p>過去，系統 B 必須個別記住幾十個前端程式的身分設定。</p>
+            <p>現在，系統 B 只需要信任公司的中央身分系統。</p>
+            <p>系統 B 收到 ID-JAG 後，只要檢查中央身分系統的數位簽章即可。</p>
+            <p>這讓新加入的代理人不必重新找每個外部服務談信任設定。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>如果 ID-JAG 在路上被壞人攔截怎麼辦？</summary>
+          <div class="topic-body">
+            <span class="term-chip">安全設計：短效期、對象鎖定與金鑰綁定</span>
+            <p>第一，ID-JAG 的有效時間非常短，很快就會失效。</p>
+            <p>第二，ID-JAG 裡面寫明目標系統（`aud`），不能拿去別家系統使用。</p>
+            <p>第三，標準也支援 <strong>DPoP 金鑰綁定（`cnf`）</strong>。</p>
+            <p>系統 B 會確認送出請求的程式確實擁有對應私鑰，防止憑證遭到重播。</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 3. 互動模擬元件 -->
+    <section class="card" aria-labelledby="sim-heading">
+      <h2 id="sim-heading">3. 互動模擬：比較跨系統授權體驗與治理</h2>
+      <div class="sim-notice">
+        <strong>注意：</strong>以下數字都是<strong>教學示意數字</strong>。這些數字幫助你理解不同架構的差異。這些數字不是真實企業的統計資料。
+      </div>
+
+      <div class="sim-layout">
+        <!-- Controls -->
+        <div class="sim-controls">
+          <div class="control-group">
+            <label class="group-title">條件 A：跨系統授權方式</label>
+            <div class="control-help">選擇軟體或代理人取得另一個系統權限的方式。</div>
+            <div class="segmented" role="group" aria-label="跨系統授權方式">
+              <button type="button" class="seg-btn" data-mode="consent">各自按同意</button>
+              <button type="button" class="seg-btn" data-mode="apikey">共用長期密鑰</button>
+              <button type="button" class="seg-btn active" data-mode="idjag">ID-JAG 中央授權</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-title" for="usersRange">參數 1：公司員工數量</label>
+            <div class="control-help">設定需要跨系統工作的員工總數（單位：人）。</div>
+            <div class="range-row">
+              <input type="range" id="usersRange" min="10" max="500" step="10" value="50">
+              <span class="range-val" id="usersVal">50 人</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-title" for="appsRange">參數 2：串接的外部系統數</label>
+            <div class="control-help">代理人或系統 A 需要連線幾個其他系統（單位：個）。</div>
+            <div class="range-row">
+              <input type="range" id="appsRange" min="2" max="20" step="1" value="5">
+              <span class="range-val" id="appsVal">5 個</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-title">條件 B：安全與治理開關</label>
+            <div class="toggle-list">
+              <label class="check-card" id="policyCard">
+                <input type="checkbox" id="policyToggle" checked>
+                <span>
+                  <span class="check-title">啟用公司規則自動審查</span>
+                  <span class="check-desc">管理員預先核准白名單，員工不用一直按同意。</span>
+                </span>
+              </label>
+              <label class="check-card" id="dpopCard">
+                <input type="checkbox" id="dpopToggle" checked>
+                <span>
+                  <span class="check-title">啟用憑證持有者綁定（DPoP / cnf）</span>
+                  <span class="check-desc">驗證請求端持有對應私鑰，防止憑證遭到攔截重播。</span>
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div class="sim-results" aria-live="polite">
+          <div class="risk-banner low" id="riskBanner">
+            <div>
+              <div style="font-size: 13px; font-weight: 700;">跨系統授權示意風險等級</div>
+              <div style="font-size: 20px; font-weight: 800;" id="riskLabel">低風險</div>
+            </div>
+            <div class="risk-score" id="riskScore">16 <span style="font-size: 14px; font-weight: 600;">/ 100 分</span></div>
+          </div>
+
+          <div class="meter-track" aria-hidden="true">
+            <div class="meter-fill" id="riskMeter"></div>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric-box">
+              <div class="metric-label">全公司跨系統同意次數</div>
+              <div class="metric-value"><span id="consentClicks">0</span> <span class="metric-unit">次</span></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">管理員集中掌控比例</div>
+              <div class="metric-value"><span id="govCoverage">100</span> <span class="metric-unit">%</span></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">影子 AI 未授權風險</div>
+              <div class="metric-value" id="shadowRiskText" style="font-size: 17px;">極低（白名單放行）</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">員工同意疲勞程度</div>
+              <div class="metric-value" id="fatigueText" style="font-size: 17px;">無（公司規則代審）</div>
+            </div>
+          </div>
+
+          <div class="summary-advice" id="adviceBox">
+            目前設定很安全。中央身分系統依公司規則自動審查，員工不必反覆按同意。管理員也能完全掌握所有連線。
+          </div>
+        </div>
+      </div>
+
+      <div class="rules-box">
+        <strong>參數意義、結果單位、計算規則與簡化假設：</strong>
+        <ul>
+          <li>
+            <strong>結果單位：</strong>
+            同意次數的單位是「次」。集中掌控比例的單位是「%」。示意風險分數從 0 到 100 分，沒有物理單位。
+          </li>
+          <li>
+            <strong>全公司跨系統同意次數規則：</strong>
+            選「各自按同意」時，每位員工對每個系統按一次，公式是 <code class="formula">員工數量 × 外部系統數</code>。選「共用長期密鑰」時，固定顯示 0 次。選「ID-JAG 中央授權」且開啟自動審查時，員工只需登入公司帳號，額外同意次數是 0 次；若關閉自動審查，簡化假設每位員工在入口確認 1 次，總次數等於「員工數量」。
+          </li>
+          <li>
+            <strong>管理員集中掌控比例（簡化假設）：</strong>
+            選「ID-JAG 中央授權」時，所有換證都在中央身分系統留下紀錄，掌控比例是 100%。選「各自按同意」時，權限分散在各外部服務，簡化假設僅掌握 20%。選「共用長期密鑰」時，密鑰私下保存，簡化假設掌控比例是 0%。
+          </li>
+          <li>
+            <strong>風險分數計算規則：</strong>
+            <ul>
+              <li>各自按同意：<code class="formula">min(100, 四捨五入(25 + 系統數 × 2 + min(20, 員工數 / 25) + 缺DPoP加15))</code>。</li>
+              <li>共用長期密鑰：<code class="formula">min(100, 四捨五入(75 + 系統數 × 1.2 + 缺DPoP加10))</code>。這個模式沒有中央白名單或金鑰綁定保護。</li>
+              <li>ID-JAG 中央授權：<code class="formula">min(100, 四捨五入(12 + 系統數 × 0.8 + 關自動審查加10 + 缺DPoP加12))</code>。</li>
+              <li>分級標準：0 到 24 分是低風險；25 到 54 分是中風險；55 到 100 分是高風險。</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      本頁面是單一 HTML 檔案。所有計算都在你的瀏覽器本機執行。本頁面不會傳送資料到外部伺服器。
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const state = {
+        mode: "idjag",
+        users: 50,
+        apps: 5,
+        autoPolicy: true,
+        hasDpop: true
+      };
+
+      const modeButtons = document.querySelectorAll("[data-mode]");
+      const usersRange = document.getElementById("usersRange");
+      const usersVal = document.getElementById("usersVal");
+      const appsRange = document.getElementById("appsRange");
+      const appsVal = document.getElementById("appsVal");
+      const policyCard = document.getElementById("policyCard");
+      const policyToggle = document.getElementById("policyToggle");
+      const dpopCard = document.getElementById("dpopCard");
+      const dpopToggle = document.getElementById("dpopToggle");
+
+      const riskBanner = document.getElementById("riskBanner");
+      const riskLabel = document.getElementById("riskLabel");
+      const riskScore = document.getElementById("riskScore");
+      const riskMeter = document.getElementById("riskMeter");
+      const consentClicksEl = document.getElementById("consentClicks");
+      const govCoverageEl = document.getElementById("govCoverage");
+      const shadowRiskText = document.getElementById("shadowRiskText");
+      const fatigueText = document.getElementById("fatigueText");
+      const adviceBox = document.getElementById("adviceBox");
+
+      function updateSimulator() {
+        usersVal.textContent = state.users + " 人";
+        appsVal.textContent = state.apps + " 個";
+
+        let consentClicks = 0;
+        let govCoverage = 0;
+        let score = 0;
+
+        if (state.mode === "idjag") {
+          policyToggle.disabled = false;
+          policyCard.classList.remove("disabled");
+          dpopToggle.disabled = false;
+          dpopCard.classList.remove("disabled");
+
+          consentClicks = state.autoPolicy ? 0 : state.users;
+          govCoverage = 100;
+          score = Math.min(
+            100,
+            Math.round(
+              12 +
+                state.apps * 0.8 +
+                (state.autoPolicy ? 0 : 10) +
+                (state.hasDpop ? 0 : 12)
+            )
+          );
+          shadowRiskText.textContent = state.autoPolicy ? "極低（白名單放行）" : "低（中央有紀錄）";
+          fatigueText.textContent = state.autoPolicy ? "無（公司規則代審）" : "低（每人僅入口一次）";
+        } else if (state.mode === "consent") {
+          policyToggle.disabled = true;
+          policyCard.classList.add("disabled");
+          dpopToggle.disabled = false;
+          dpopCard.classList.remove("disabled");
+
+          consentClicks = state.users * state.apps;
+          govCoverage = 20;
+          score = Math.min(
+            100,
+            Math.round(
+              25 +
+                state.apps * 2 +
+                Math.min(20, state.users / 25) +
+                (state.hasDpop ? 0 : 15)
+            )
+          );
+          shadowRiskText.textContent = "中等（員工易誤授）";
+          fatigueText.textContent = consentClicks >= 200 ? "極高（容易隨便按同意）" : "偏高（重複跳視窗）";
+        } else {
+          policyToggle.disabled = true;
+          policyCard.classList.add("disabled");
+          dpopToggle.disabled = true;
+          dpopCard.classList.add("disabled");
+
+          consentClicks = 0;
+          govCoverage = 0;
+          score = Math.min(100, Math.round(75 + state.apps * 1.2 + 10));
+          shadowRiskText.textContent = "極高（完全無法追蹤）";
+          fatigueText.textContent = "無（但缺乏安全管控）";
+        }
+
+        consentClicksEl.textContent = String(consentClicks);
+        govCoverageEl.textContent = String(govCoverage);
+        riskScore.innerHTML = score + ' <span style="font-size: 14px; font-weight: 600;">/ 100 分</span>';
+        riskMeter.style.width = Math.max(4, score) + "%";
+
+        riskBanner.classList.remove("low", "mid", "high");
+        if (score <= 24) {
+          riskBanner.classList.add("low");
+          riskLabel.textContent = "低風險";
+          riskMeter.style.backgroundColor = "#15803d";
+        } else if (score <= 54) {
+          riskBanner.classList.add("mid");
+          riskLabel.textContent = "中風險";
+          riskMeter.style.backgroundColor = "#d97706";
+        } else {
+          riskBanner.classList.add("high");
+          riskLabel.textContent = "高風險";
+          riskMeter.style.backgroundColor = "#b91c1c";
+        }
+
+        if (state.mode === "apikey") {
+          adviceBox.textContent =
+            "目前共用長期密鑰。管理員無法控制或收回密鑰，外洩風險非常高。建議你改用 ID-JAG 中央授權。";
+        } else if (state.mode === "consent") {
+          adviceBox.textContent =
+            "目前由員工各自按同意。員工一共要按 " +
+            consentClicks +
+            " 次同意，容易疲勞並誤授權不明軟體。";
+        } else if (score <= 24) {
+          adviceBox.textContent =
+            "目前設定很安全。中央身分系統依公司規則自動審查，員工不必反覆按同意。管理員也能完全掌握所有連線。";
+        } else {
+          adviceBox.textContent =
+            "目前屬於中等風險。建議同時開啟「公司規則自動審查」與「DPoP 持有者綁定」，降低重播與人工誤操作風險。";
+        }
+      }
+
+      modeButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          modeButtons.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          state.mode = btn.getAttribute("data-mode");
+          updateSimulator();
+        });
+      });
+
+      usersRange.addEventListener("input", function () {
+        state.users = parseInt(usersRange.value, 10);
+        updateSimulator();
+      });
+
+      appsRange.addEventListener("input", function () {
+        state.apps = parseInt(appsRange.value, 10);
+        updateSimulator();
+      });
+
+      policyToggle.addEventListener("change", function () {
+        state.autoPolicy = policyToggle.checked;
+        updateSimulator();
+      });
+
+      dpopToggle.addEventListener("change", function () {
+        state.hasDpop = dpopToggle.checked;
+        updateSimulator();
+      });
+
+      const detailsEls = document.querySelectorAll("#accordionList details");
+      document.getElementById("expandAllBtn").addEventListener("click", function () {
+        detailsEls.forEach(function (d) { d.open = true; });
+      });
+      document.getElementById("collapseAllBtn").addEventListener("click", function () {
+        detailsEls.forEach(function (d) { d.open = false; });
+      });
+
+      updateSimulator();
+    })();
+  </script>
+</body>
+</html>

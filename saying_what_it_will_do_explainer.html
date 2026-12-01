@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scenario 03：清楚說明它要做什麼（Saying Exactly What It Will Do）</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f4fa;
+      --text: #182230;
+      --text-muted: #4b5a6e;
+      --border: #d7e0ec;
+      --primary: #1d4ed8;
+      --primary-soft: #e8f0fe;
+      --accent: #0f766e;
+      --accent-soft: #e6f6f4;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --shadow: 0 6px 20px rgba(24, 34, 48, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 16px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, #0f172a, #1d4ed8 60%, #0f766e);
+      color: #ffffff;
+      padding: 28px 24px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(21px, 3.8vw, 31px);
+      line-height: 1.3;
+    }
+
+    header.hero p {
+      margin: 0;
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.94);
+      max-width: 740px;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 21px;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0 0 10px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .lead-box {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .compare-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: var(--surface-alt);
+    }
+
+    .compare-item.old {
+      background: #fff7f7;
+      border-color: #f3c5c5;
+    }
+
+    .compare-item.new {
+      background: #f2fbf8;
+      border-color: #b7e4d8;
+    }
+
+    .compare-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .old .compare-tag {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .new .compare-tag {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .diagram-wrap {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      min-width: 660px;
+      height: auto;
+    }
+
+    .diagram-note {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Accordion */
+    .details-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button.ghost-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 40px;
+    }
+
+    button.ghost-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .accordion-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    details.topic-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    details.topic-item[open] {
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.08);
+    }
+
+    details.topic-item summary {
+      list-style: none;
+      padding: 14px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 48px;
+      background: var(--surface);
+    }
+
+    details.topic-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.topic-item summary::after {
+      content: "＋";
+      font-size: 18px;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    details.topic-item[open] summary::after {
+      content: "－";
+    }
+
+    .topic-body {
+      padding: 12px 16px 16px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--surface-alt);
+    }
+
+    .topic-body strong {
+      color: var(--text);
+    }
+
+    .term-chip {
+      display: inline-block;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 7px;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    /* Simulator */
+    .sim-notice {
+      background: var(--warn-soft);
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .sim-controls {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .control-group label.group-title {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .control-help {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 48px;
+      text-align: center;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      height: 28px;
+      cursor: pointer;
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .range-val {
+      min-width: 104px;
+      text-align: right;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--primary);
+    }
+
+    .toggle-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .check-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .check-card input {
+      margin-top: 4px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .check-card.disabled {
+      opacity: 0.55;
+    }
+
+    .check-title {
+      font-weight: 700;
+      font-size: 14px;
+      display: block;
+    }
+
+    .check-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .sim-results {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--surface);
+      display: grid;
+      gap: 14px;
+    }
+
+    .risk-banner {
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .risk-banner.low {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .risk-banner.mid {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .risk-banner.high {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .risk-score {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 12px;
+      background: #e5ebf3;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .metric-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .metric-unit {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .consent-preview {
+      background: #fffdf7;
+      border: 1px solid #e2d5b5;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+
+    .consent-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--warn);
+      margin-bottom: 4px;
+    }
+
+    .token-preview {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      margin: 0;
+    }
+
+    .token-caption {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .summary-advice {
+      background: var(--primary-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .rules-box {
+      margin-top: 18px;
+      border-top: 1px dashed var(--border);
+      padding-top: 16px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .rules-box ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    .rules-box li {
+      margin-bottom: 8px;
+    }
+
+    code.formula {
+      background: var(--surface-alt);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .compare-grid,
+      .sim-layout,
+      .metric-grid,
+      .segmented {
+        grid-template-columns: 1fr;
+      }
+
+      header.hero {
+        padding: 22px 18px;
+      }
+
+      section.card {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <span class="badge">Scenario 03・初學者互動指南</span>
+      <h1>清楚說明它要做什麼（Saying Exactly What It Will Do）</h1>
+      <p>
+        代理人有時只需匯款四千元，或只寄給特定幾個人。<br>
+        傳統的權限名稱太模糊，容易給出過大的權力。<br>
+        這個網頁說明怎麼把明確的邊界寫進請求與通行證裡。
+      </p>
+    </header>
+
+    <!-- 1. 核心概念白話說明 -->
+    <section class="card" aria-labelledby="concept-heading">
+      <h2 id="concept-heading">1. 核心概念：從「空白支票」改成「寫明條件」</h2>
+      <div class="lead-box">
+        <p>傳統的 <strong>scope</strong>（粗略權限名稱）只寫類別，例如「可以付款」。</p>
+        <p>這就像簽下一張沒有寫金額的空白支票。</p>
+        <p><strong>精細授權請求（RFC 9396 / RAR）</strong>讓代理人把明確條件寫進請求裡。</p>
+        <p>例如：「只匯款 4,000 元給廠商 A」。</p>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-item old">
+          <span class="compare-tag">傳統粗略權限（沒有邊界）</span>
+          <h3>只寫類別名稱（`scope`）</h3>
+          <p>代理人只寫著「申請付款權限」或「申請寄信權限」。</p>
+          <p>使用者在同意畫面上，看不到到底要付多少錢。</p>
+          <p>如果代理人被惡意文字欺騙，它能直接轉走帳戶全部資金。</p>
+        </div>
+        <div class="compare-item new">
+          <span class="compare-tag">精細授權請求（有清楚邊界）</span>
+          <h3>寫明條件（`authorization_details`）</h3>
+          <p>代理人把動作、金額與對象都寫進結構化清單。</p>
+          <p>授權系統把這份清單顯示在同意畫面上，讓使用者看清楚。</p>
+          <p>最後，授權系統把這些條件鎖進臨時通行證裡交給外部服務檢查。</p>
+        </div>
+      </div>
+
+      <div class="diagram-wrap" aria-label="Scenario 03 精細授權流程圖">
+        <svg viewBox="0 0 840 275" role="img" aria-labelledby="svg-title">
+          <title id="svg-title">精細授權請求的四站邊界傳遞圖</title>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+            </marker>
+          </defs>
+
+          <!-- Four stations -->
+          <rect x="20" y="64" width="166" height="84" rx="12" fill="#dcfce7" stroke="#22c55e" stroke-width="2" />
+          <text x="103" y="92" text-anchor="middle" font-size="15" font-weight="700" fill="#14532d">1. 代理人請求</text>
+          <text x="103" y="114" text-anchor="middle" font-size="12" fill="#166534">寫明：付 4,000 元</text>
+          <text x="103" y="132" text-anchor="middle" font-size="12" fill="#166534">對象：廠商 A</text>
+
+          <rect x="234" y="64" width="166" height="84" rx="12" fill="#dbeafe" stroke="#3b82f6" stroke-width="2" />
+          <text x="317" y="92" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">2. 同意畫面</text>
+          <text x="317" y="114" text-anchor="middle" font-size="12" fill="#1e40af">使用者看清金額與對象</text>
+          <text x="317" y="132" text-anchor="middle" font-size="12" fill="#1e40af">然後按下同意</text>
+
+          <rect x="448" y="64" width="166" height="84" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2" />
+          <text x="531" y="92" text-anchor="middle" font-size="15" font-weight="700" fill="#4c1d95">3. 臨時通行證</text>
+          <text x="531" y="114" text-anchor="middle" font-size="12" fill="#5b21b6">把金額與對象條件</text>
+          <text x="531" y="132" text-anchor="middle" font-size="12" fill="#5b21b6">直接鎖進憑證裡</text>
+
+          <rect x="662" y="64" width="158" height="84" rx="12" fill="#ffedd5" stroke="#f97316" stroke-width="2" />
+          <text x="741" y="92" text-anchor="middle" font-size="15" font-weight="700" fill="#7c2d12">4. 外部服務檢查</text>
+          <text x="741" y="114" text-anchor="middle" font-size="12" fill="#9a3412">超額或換人就拒絕</text>
+          <text x="741" y="132" text-anchor="middle" font-size="12" fill="#9a3412">並留下精確稽核紀錄</text>
+
+          <!-- Arrows -->
+          <line x1="186" y1="106" x2="230" y2="106" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)" />
+          <line x1="400" y1="106" x2="444" y2="106" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)" />
+          <line x1="614" y1="106" x2="658" y2="106" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arrow)" />
+
+          <!-- Bottom summary bar -->
+          <rect x="20" y="184" width="800" height="62" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="6 4" />
+          <text x="420" y="210" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">精細條件（authorization_details）全程跟著這筆任務走</text>
+          <text x="420" y="232" text-anchor="middle" font-size="12.5" fill="#475569">從請求、同意畫面、臨時通行證到最後的稽核紀錄，都遵守同一份邊界。</text>
+        </svg>
+        <p class="diagram-note">
+          實線箭頭代表精細條件依次經過的四個步驟。下方虛線框說明整趟流程都使用同一份結構化條件。
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. 可點開查看的段落說明 -->
+    <section class="card" aria-labelledby="details-heading">
+      <div class="details-toolbar">
+        <h2 id="details-heading" style="margin: 0;">2. 點開查看細節</h2>
+        <div class="btn-row">
+          <button type="button" class="ghost-btn" id="expandAllBtn">全部展開</button>
+          <button type="button" class="ghost-btn" id="collapseAllBtn">全部收合</button>
+        </div>
+      </div>
+
+      <div class="accordion-list" id="accordionList">
+        <details class="topic-item" open>
+          <summary>為什麼傳統的 `scope` 像「沒有邊界的承諾」？</summary>
+          <div class="topic-body">
+            <p>傳統 OAuth 的 `scope` 只是幾個用空白隔開的字詞，例如 `email:send`。</p>
+            <p>如果使用者同意 `email:send`，代理人就能寄信給通訊錄裡的每一個人。</p>
+            <p>其實使用者只是想請它「寄通知給這四十位活動參加者」。</p>
+            <p>這種寫法沒有辦法表達明確的對象、數量或金額邊界。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>RFC 9396（RAR）怎麼把具體意圖寫進請求裡？</summary>
+          <div class="topic-body">
+            <span class="term-chip">標準：RFC 9396（Rich Authorization Requests）</span>
+            <p>RFC 9396 新增了一個名為 `authorization_details` 的結構化欄位。</p>
+            <p>代理人可以在裡面寫清楚動作類型（`type`）、金額、目標網址或特定檔案編號。</p>
+            <p>這讓代理人發起申請前，就必須先把「要做什麼」講清楚。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>使用者在同意畫面上會看到什麼不同？</summary>
+          <div class="topic-body">
+            <p>用傳統 `scope` 時，畫面只會寫「這個程式想要管理您的付款」。</p>
+            <p>使用者根本不知道它等一下會花多少錢。</p>
+            <p>改用 `authorization_details` 後，同意畫面直接顯示「付款 4,000 元給廠商 A」。</p>
+            <p>使用者只要看一眼，就能放心決定要不要按下同意。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>如果代理人中途被惡意文字欺騙，想多轉帳怎麼辦？</summary>
+          <div class="topic-body">
+            <span class="term-chip">執行時檢查：外部服務強制驗證邊界</span>
+            <p>就算代理人中途讀到惡意文字，想把匯款金額改成 50,000 元，它也過不了關。</p>
+            <p>因為臨時通行證裡面已經鎖死「最多 4,000 元，且只能付給廠商 A」。</p>
+            <p>外部服務收到超額請求時，會直接比對臨時通行證並拒絕交易。</p>
+          </div>
+        </details>
+
+        <details class="topic-item">
+          <summary>這套做法怎麼幫助事後稽核紀錄？</summary>
+          <div class="topic-body">
+            <p>過去的紀錄檔只看得出「代理人使用過付款權限」。</p>
+            <p>現在，從同意紀錄、臨時通行證到外部服務的稽核紀錄，都寫著同一份具體條件。</p>
+            <p>管理員事後檢查時，能清楚知道這筆授權本來就只允許這一項明確任務。</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 3. 互動模擬元件 -->
+    <section class="card" aria-labelledby="sim-heading">
+      <h2 id="sim-heading">3. 互動模擬：測試授權邊界能不能擋住超額請求</h2>
+      <div class="sim-notice">
+        <strong>注意：</strong>以下數字都是<strong>教學示意數字</strong>。這些數字幫助你比較粗略權限與精細權限的防護差異。這些數字不是真實銀行的統計資料。
+      </div>
+
+      <div class="sim-layout">
+        <!-- Controls -->
+        <div class="sim-controls">
+          <div class="control-group">
+            <label class="group-title">條件 A：權限表達方式</label>
+            <div class="control-help">選擇代理人申請付款權限時使用的格式。</div>
+            <div class="segmented" role="group" aria-label="權限表達方式">
+              <button type="button" class="seg-btn" data-mode="scope">傳統粗略權限<br><small>(scope: payments.write)</small></button>
+              <button type="button" class="seg-btn active" data-mode="rar">精細授權請求<br><small>(RFC 9396 / RAR)</small></button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-title" for="approvedRange">參數 1：使用者原本想核准的金額</label>
+            <div class="control-help">使用者心裡想同意的單筆上限（單位：元）。</div>
+            <div class="range-row">
+              <input type="range" id="approvedRange" min="1000" max="50000" step="1000" value="4000">
+              <span class="range-val" id="approvedVal">4,000 元</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-title" for="attemptRange">參數 2：代理人實際送出的付款金額</label>
+            <div class="control-help">模擬代理人正常付款，或被騙後送出超高金額（單位：元）。</div>
+            <div class="range-row">
+              <input type="range" id="attemptRange" min="1000" max="100000" step="1000" value="4000">
+              <span class="range-val" id="attemptVal">4,000 元</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="group-title">條件 B：對象限制與異常情境</label>
+            <div class="toggle-list">
+              <label class="check-card" id="recipientLockCard">
+                <input type="checkbox" id="recipientLockToggle" checked>
+                <span>
+                  <span class="check-title">在憑證內鎖定收款對象（只限「廠商 A」）</span>
+                  <span class="check-desc">只有精細授權請求支援寫入指定收款對象。</span>
+                </span>
+              </label>
+              <label class="check-card">
+                <input type="checkbox" id="hijackPayeeToggle">
+                <span>
+                  <span class="check-title">模擬代理人被惡意文字欺騙，改匯給「陌生人 B」</span>
+                  <span class="check-desc">測試外部服務能不能在最後一刻擋下這筆異常轉帳。</span>
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div class="sim-results" aria-live="polite">
+          <div class="risk-banner low" id="riskBanner">
+            <div>
+              <div style="font-size: 13px; font-weight: 700;">本次授權示意風險等級</div>
+              <div style="font-size: 20px; font-weight: 800;" id="riskLabel">低風險</div>
+            </div>
+            <div class="risk-score" id="riskScore">10 <span style="font-size: 14px; font-weight: 600;">/ 100 分</span></div>
+          </div>
+
+          <div class="meter-track" aria-hidden="true">
+            <div class="meter-fill" id="riskMeter"></div>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric-box">
+              <div class="metric-label">憑證允許的最大金額邊界</div>
+              <div class="metric-value"><span id="maxBoundMoney">4,000</span> <span class="metric-unit">元</span></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">外部服務實際放行金額</div>
+              <div class="metric-value"><span id="executedMoney">4,000</span> <span class="metric-unit">元</span></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">外部服務檢查結果</div>
+              <div class="metric-value" id="enforceResultText" style="font-size: 16px;">合規放行（給廠商 A）</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">同意畫面清晰程度</div>
+              <div class="metric-value" id="consentClarityText" style="font-size: 16px;">清楚（含金額與對象）</div>
+            </div>
+          </div>
+
+          <div class="consent-preview">
+            <div class="consent-title">使用者在同意畫面上看到的文字</div>
+            <div id="consentScreenText"></div>
+          </div>
+
+          <div>
+            <div class="token-caption">臨時通行證內實際寫入的權限欄位</div>
+            <pre class="token-preview" id="tokenPreview"></pre>
+          </div>
+
+          <div class="summary-advice" id="adviceBox">
+            目前設定很安全。授權條件寫明上限 4,000 元且限定廠商 A，使用者看得很清楚，外部服務也能精確把關。
+          </div>
+        </div>
+      </div>
+
+      <div class="rules-box">
+        <strong>參數意義、結果單位、計算規則與簡化假設：</strong>
+        <ul>
+          <li>
+            <strong>結果單位：</strong>
+            金額邊界與放行金額的單位是「元」。示意風險分數從 0 到 100 分，沒有物理單位。
+          </li>
+          <li>
+            <strong>簡化假設（帳戶總額）：</strong>
+            為了量化「空白支票」的風險，我們簡化假設使用者的帳戶可用餘額上限是 <strong>100,000 元</strong>。選「傳統粗略權限」時，憑證沒有金額上限，因此允許的最大金額邊界等於 100,000 元。選「精細授權請求」時，邊界等於你設定的「核准金額」。
+          </li>
+          <li>
+            <strong>外部服務實際放行金額規則：</strong>
+            選「傳統粗略權限」時，外部服務無法驗證細節，只要不超過帳戶假設餘額 100,000 元都會直接放行。選「精細授權請求」時，若「實際付款金額 &le; 核准金額」且「（未改匯陌生人 B，或未鎖定收款對象）」，才會放行；一旦超額或違反對象限制，放行金額立刻歸為 0 元。
+          </li>
+          <li>
+            <strong>示意風險分數計算規則：</strong>
+            <ul>
+              <li>傳統粗略權限：<code class="formula">min(100, 四捨五入(75 + (實際金額 / 100000) × 20 + (改匯陌生人加5)))</code>。</li>
+              <li>精細授權請求：<code class="formula">min(100, 四捨五入(8 + min(25, (核准金額 / 50000) × 25) + (未鎖對象加25) + 異常加成))</code>。若異常嘗試被外部服務成功擋下，異常加成只加 5 分；若因未鎖對象而讓陌生人領走款項，異常加成加 35 分。</li>
+              <li>分級標準：0 到 24 分是低風險；25 到 54 分是中風險；55 到 100 分是高風險。</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      本頁面是單一 HTML 檔案。所有計算都在你的瀏覽器本機執行。本頁面不會傳送資料到外部伺服器。
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const ACCOUNT_BALANCE_CAP = 100000;
+
+      const state = {
+        mode: "rar",
+        approvedAmount: 4000,
+        attemptAmount: 4000,
+        lockRecipient: true,
+        hijackPayee: false
+      };
+
+      const modeButtons = document.querySelectorAll("[data-mode]");
+      const approvedRange = document.getElementById("approvedRange");
+      const approvedVal = document.getElementById("approvedVal");
+      const attemptRange = document.getElementById("attemptRange");
+      const attemptVal = document.getElementById("attemptVal");
+      const recipientLockCard = document.getElementById("recipientLockCard");
+      const recipientLockToggle = document.getElementById("recipientLockToggle");
+      const hijackPayeeToggle = document.getElementById("hijackPayeeToggle");
+
+      const riskBanner = document.getElementById("riskBanner");
+      const riskLabel = document.getElementById("riskLabel");
+      const riskScore = document.getElementById("riskScore");
+      const riskMeter = document.getElementById("riskMeter");
+      const maxBoundMoneyEl = document.getElementById("maxBoundMoney");
+      const executedMoneyEl = document.getElementById("executedMoney");
+      const enforceResultText = document.getElementById("enforceResultText");
+      const consentClarityText = document.getElementById("consentClarityText");
+      const consentScreenText = document.getElementById("consentScreenText");
+      const tokenPreview = document.getElementById("tokenPreview");
+      const adviceBox = document.getElementById("adviceBox");
+
+      function fmt(num) {
+        return num.toLocaleString("en-US");
+      }
+
+      function updateSimulator() {
+        approvedVal.textContent = fmt(state.approvedAmount) + " 元";
+        attemptVal.textContent = fmt(state.attemptAmount) + " 元";
+
+        const payeeName = state.hijackPayee ? "陌生人 B" : "廠商 A";
+        let maxBoundMoney = ACCOUNT_BALANCE_CAP;
+        let executedMoney = 0;
+        let score = 0;
+        let blocked = false;
+
+        if (state.mode === "scope") {
+          recipientLockToggle.disabled = true;
+          recipientLockCard.classList.add("disabled");
+
+          maxBoundMoney = ACCOUNT_BALANCE_CAP;
+          executedMoney = Math.min(ACCOUNT_BALANCE_CAP, state.attemptAmount);
+          score = Math.min(
+            100,
+            Math.round(75 + (state.attemptAmount / ACCOUNT_BALANCE_CAP) * 20 + (state.hijackPayee ? 5 : 0))
+          );
+
+          consentClarityText.textContent = "模糊（只有類別名稱）";
+          consentScreenText.textContent = "「此代理人請求權限：代表您操作付款功能（payments.write）。」";
+          tokenPreview.textContent = JSON.stringify(
+            {
+              scope: "payments.write",
+              note: "未寫明金額上限，也未寫明收款對象"
+            },
+            null,
+            2
+          );
+
+          if (state.attemptAmount > state.approvedAmount || state.hijackPayee) {
+            enforceResultText.textContent = "危險放行（轉給" + payeeName + "）";
+          } else {
+            enforceResultText.textContent = "已放行（但缺乏邊界保護）";
+          }
+        } else {
+          recipientLockToggle.disabled = false;
+          recipientLockCard.classList.remove("disabled");
+
+          maxBoundMoney = state.approvedAmount;
+          const overAmount = state.attemptAmount > state.approvedAmount;
+          const wrongPayeeBlocked = state.hijackPayee && state.lockRecipient;
+          blocked = overAmount || wrongPayeeBlocked;
+
+          executedMoney = blocked ? 0 : state.attemptAmount;
+
+          const amountWeight = Math.min(25, (state.approvedAmount / 50000) * 25);
+          const recipientPenalty = state.lockRecipient ? 0 : 25;
+          let anomalyPenalty = 0;
+          if (blocked) {
+            anomalyPenalty = 5;
+          } else if (state.hijackPayee && !state.lockRecipient) {
+            anomalyPenalty = 35;
+          }
+
+          score = Math.min(100, Math.round(8 + amountWeight + recipientPenalty + anomalyPenalty));
+
+          consentClarityText.textContent = state.lockRecipient ? "清楚（含金額與對象）" : "部分清楚（含金額，缺對象）";
+          consentScreenText.textContent = state.lockRecipient
+            ? "「此代理人請求權限：單筆付款最高 " + fmt(state.approvedAmount) + " 元，對象僅限：廠商 A。」"
+            : "「此代理人請求權限：單筆付款最高 " + fmt(state.approvedAmount) + " 元（未指定對象）。」";
+
+          const authDetail = {
+            type: "payment_initiation",
+            max_amount: state.approvedAmount,
+            currency: "TWD"
+          };
+          if (state.lockRecipient) {
+            authDetail.recipient = "廠商 A";
+          }
+          tokenPreview.textContent = JSON.stringify({ authorization_details: [authDetail] }, null, 2);
+
+          if (blocked) {
+            if (overAmount && wrongPayeeBlocked) {
+              enforceResultText.textContent = "已拒絕（超額且對象不符）";
+            } else if (overAmount) {
+              enforceResultText.textContent = "已拒絕（金額超過上限）";
+            } else {
+              enforceResultText.textContent = "已拒絕（對象不是廠商 A）";
+            }
+          } else if (state.hijackPayee && !state.lockRecipient) {
+            enforceResultText.textContent = "危險放行（未鎖對象，轉給陌生人 B）";
+          } else {
+            enforceResultText.textContent = "合規放行（給廠商 A）";
+          }
+        }
+
+        maxBoundMoneyEl.textContent = fmt(maxBoundMoney);
+        executedMoneyEl.textContent = fmt(executedMoney);
+        riskScore.innerHTML = score + ' <span style="font-size: 14px; font-weight: 600;">/ 100 分</span>';
+        riskMeter.style.width = Math.max(4, score) + "%";
+
+        riskBanner.classList.remove("low", "mid", "high");
+        if (score <= 24) {
+          riskBanner.classList.add("low");
+          riskLabel.textContent = "低風險";
+          riskMeter.style.backgroundColor = "#15803d";
+        } else if (score <= 54) {
+          riskBanner.classList.add("mid");
+          riskLabel.textContent = "中風險";
+          riskMeter.style.backgroundColor = "#d97706";
+        } else {
+          riskBanner.classList.add("high");
+          riskLabel.textContent = "高風險";
+          riskMeter.style.backgroundColor = "#b91c1c";
+        }
+
+        if (state.mode === "scope") {
+          adviceBox.textContent =
+            "傳統 scope 沒有金額與對象邊界。即使你只想核准 " +
+            fmt(state.approvedAmount) +
+            " 元，代理人還是能把 " +
+            fmt(executedMoney) +
+            " 元轉給" +
+            payeeName +
+            "。建議改用精細授權請求。";
+        } else if (blocked) {
+          adviceBox.textContent =
+            "精細授權邊界生效！代理人試圖送出異常交易，但外部服務比對臨時通行證後直接拒絕，實際放行 0 元。";
+        } else if (state.hijackPayee && !state.lockRecipient) {
+          adviceBox.textContent =
+            "發生危險放行：因為沒有勾選「鎖定收款對象」，代理人被騙改匯給陌生人 B 時，外部服務無法攔截。請勾選對象鎖定。";
+        } else if (score <= 24) {
+          adviceBox.textContent =
+            "目前設定很安全。你可以試著把「實際付款金額」拉高，或勾選「改匯給陌生人 B」，測試外部服務怎麼擋下異常。";
+        } else {
+          adviceBox.textContent =
+            "目前屬於中等風險。建議把單筆核准金額調低，並開啟「鎖定收款對象」，縮小授權邊界。";
+        }
+      }
+
+      modeButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          modeButtons.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          state.mode = btn.getAttribute("data-mode");
+          updateSimulator();
+        });
+      });
+
+      approvedRange.addEventListener("input", function () {
+        state.approvedAmount = parseInt(approvedRange.value, 10);
+        updateSimulator();
+      });
+
+      attemptRange.addEventListener("input", function () {
+        state.attemptAmount = parseInt(attemptRange.value, 10);
+        updateSimulator();
+      });
+
+      recipientLockToggle.addEventListener("change", function () {
+        state.lockRecipient = recipientLockToggle.checked;
+        updateSimulator();
+      });
+
+      hijackPayeeToggle.addEventListener("change", function () {
+        state.hijackPayee = hijackPayeeToggle.checked;
+        updateSimulator();
+      });
+
+      const detailsEls = document.querySelectorAll("#accordionList details");
+      document.getElementById("expandAllBtn").addEventListener("click", function () {
+        detailsEls.forEach(function (d) { d.open = true; });
+      });
+      document.getElementById("collapseAllBtn").addEventListener("click", function () {
+        detailsEls.forEach(function (d) { d.open = false; });
+      });
+
+      updateSimulator();
+    })();
+  </script>
+</body>
+</html>
