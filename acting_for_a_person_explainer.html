@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scenario 01：Agent 代表一個人</title>
+<style>
+:root{--bg:#f6f8fb;--surface:#fff;--alt:#f0f4fa;--text:#182230;--muted:#4b5a6e;--border:#d7e0ec;--primary:#1d4ed8;--psoft:#e8f0fe;--accent:#0f766e;--asoft:#e6f6f4;--warn:#b45309;--wsoft:#fef3c7;--danger:#b91c1c;--dsoft:#fee2e2;--ok:#15803d;--oksoft:#dcfce7;--shadow:0 6px 20px rgba(24,34,48,.06);--r:14px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.75;font-size:16px}
+.container{max-width:980px;margin:0 auto;padding:20px 16px 56px}
+header.hero{background:linear-gradient(135deg,#0f172a,#1d4ed8 60%,#0f766e);color:#fff;padding:28px 24px;border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:24px}
+.badge{display:inline-block;background:rgba(255,255,255,.18);font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;margin-bottom:10px}
+header.hero h1{margin:0 0 10px;font-size:clamp(21px,3.8vw,31px);line-height:1.3}
+header.hero p{margin:0;max-width:760px;color:rgba(255,255,255,.94)}
+section.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px 20px;margin-bottom:22px;box-shadow:var(--shadow)}
+h2{margin:0 0 14px;font-size:21px;line-height:1.35}h3{margin:0 0 6px;font-size:17px}
+p{margin:0 0 10px}p:last-child{margin:0}
+code{background:var(--alt);padding:1px 6px;border-radius:5px;font-size:.9em}
+pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13px;line-height:1.55;margin:8px 0}
+pre code{background:none;padding:0;color:inherit}
+.lead{background:var(--psoft);border-left:4px solid var(--primary);padding:14px 16px;border-radius:8px;margin-bottom:14px}
+.note{background:var(--wsoft);border-left:4px solid var(--warn);padding:12px 14px;border-radius:8px;margin-top:12px;font-size:15px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.box{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--alt)}
+.box.good{background:#f2fbf8;border-color:#b7e4d8}.box.bad{background:#fff7f7;border-color:#f3c5c5}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;margin-bottom:6px;background:var(--asoft);color:var(--accent)}
+.bad .tag{background:var(--dsoft);color:var(--danger)}
+.btn{border:1px solid var(--border);background:#fff;border-radius:8px;padding:6px 14px;cursor:pointer;font:inherit;font-size:14px}
+.btn:hover{border-color:var(--primary);color:var(--primary)}.btn.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.sim{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ctl label{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:15px;cursor:pointer}
+.ctl input{margin-top:6px}
+.result{border-radius:12px;padding:14px 16px;font-weight:600;margin-bottom:8px}
+.result.ok{background:var(--oksoft);color:var(--ok)}.result.no{background:var(--dsoft);color:var(--danger)}.result.mid{background:var(--wsoft);color:var(--warn)}
+.screen{border:1px dashed var(--border);border-radius:10px;padding:10px 12px;background:var(--alt);font-size:14px;margin-top:8px}
+.screen b{display:block;font-size:12px;color:var(--muted)}
+.stepbar{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.sb{width:34px;height:34px;border-radius:50%;border:2px solid var(--border);background:#fff;font:inherit;font-weight:700;cursor:pointer}
+.sb.on{background:var(--primary);color:#fff;border-color:var(--primary)}.sb.done{border-color:var(--primary);color:var(--primary)}
+.actors{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.actor{border:2px solid var(--border);border-radius:10px;padding:8px;text-align:center;font-size:14px;font-weight:600;background:var(--alt);transition:.2s}
+.actor small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.actor.on{border-color:var(--primary);background:var(--psoft)}
+.panel{border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:#fff}
+.panel .dir{font-weight:700;color:var(--primary);margin-bottom:4px}
+details{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
+summary{cursor:pointer;font-weight:700}details[open]{background:var(--psoft)}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.node{border:1px solid var(--border);background:#fff;border-radius:8px;padding:3px 10px;font-size:14px;font-weight:600}
+.foot{text-align:center;color:var(--muted);font-size:14px;margin-top:10px}
+@media(max-width:760px){.grid2,.sim{grid-template-columns:1fr}.actors{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header class="hero">
+  <span class="badge">Scenario 01 · 加入「人」</span>
+  <h1>Agent 代表一個人</h1>
+  <p>同一個 agent 現在要讀使用者的行事曆。API 在每個請求都得回答兩個問題：「是哪個軟體在問？」以及「它可以碰誰的資料？」這一階的重點，就是把這兩件事分開。</p>
+</header>
+
+<section class="card">
+  <h2>1. 兩個問題，兩個答案</h2>
+  <p>在 Scenario 00，token 的 <code>sub</code> 就是 agent 本身。加入人之後，token 必須同時帶兩個事實。切換看看：</p>
+  <div class="row"><button class="btn on" data-t="s0">Scenario 00 token</button><button class="btn" data-t="s1">Scenario 01 token</button><button class="btn" data-t="bad">捷徑：admin 加 user_id 參數</button></div>
+  <pre><code id="tok"></code></pre>
+  <div class="grid2">
+    <div class="box"><span class="tag" style="background:var(--psoft);color:var(--primary)">被攻破時的影響範圍</span><p id="blast"></p></div>
+    <div class="box"><span class="tag" style="background:var(--psoft);color:var(--primary)">誰在做授權決定</span><p id="who"></p></div>
+  </div>
+  <div class="note"><b>要避開的捷徑：</b>「agent 有 admin 權限，再把 user ID 帶過去」是最常見的正式環境設計。它做起來快，但把每一個授權決定都搬進了最不可信的元件。</div>
+</section>
+
+<section class="card">
+  <h2>2. 先分類：你的 agent 是 client，還是使用者自己的軟體？</h2>
+  <p>OAuth 把「使用者自己跑的軟體」（例如瀏覽器）和「第三方跑的軟體」分開。Agent 兩種都有可能，放錯邊是多數設計出問題的地方。</p>
+  <div class="grid2">
+    <div class="box good"><span class="tag">第三方 client</span><h3>廠商代管的助理</h3><p>要讀使用者的行事曆：有 client ID，使用者看到點名廠商的同意畫面，token 範圍窄且可撤銷。</p></div>
+    <div class="box good"><span class="tag">使用者自己的 agent</span><h3>筆電上的 CLI、自家信任域內的軟體</h3><p>比較像瀏覽器。仍需要身分與限定範圍的 token，但同意針對的是「被存取的資源」，而不是軟體本身。</p></div>
+  </div>
+  <div class="note"><b>失敗型態：</b>把廠商代管的 agent 包裝成「使用者自己的」。如果同意畫面沒有點名真正持有 token 的一方，使用者就沒有同意正在發生的事。</div>
+</section>
+
+<section class="card">
+  <h2>3. 取得同意：三種接觸人類的方式</h2>
+  <p>預設是 authorization code + PKCE，前提是 agent 有瀏覽器。但 agent 常常沒有，選擇取決於「使用者的注意力在哪」。</p>
+  <div class="row" id="sit">
+    <button class="btn on" data-s="b">使用者就在眼前，有瀏覽器</button>
+    <button class="btn" data-s="d">Agent 沒瀏覽器（終端機、伺服器、聊天視窗）</button>
+    <button class="btn" data-s="c">知道使用者是誰，可帶外聯絡他</button>
+  </div>
+  <div class="panel" id="sitp"></div>
+  <div class="note"><b>跨裝置警告：</b>Device grant 與 CIBA 都把核准搬到另一台裝置，而這也正是優質釣魚攻擊的形狀。RFC 10027（Cross-Device Flows BCP）要在上線前讀。</div>
+</section>
+
+<section class="card">
+  <h2>4. 走一遍：無頭 agent，使用者在手機上核准</h2>
+  <p>Device authorization grant，搭配 DPoP 綁定。</p>
+  <div class="actors" id="actors"></div>
+  <div class="stepbar" id="stepbar"></div>
+  <div class="panel" id="panel"></div>
+  <div class="row"><button class="btn" id="prev">← 上一步</button><button class="btn" id="next">下一步 →</button></div>
+  <div class="note">網站頁面的流程文字說有送 DPoP proof，但「輪詢 token」範例的請求沒有顯示 <code>DPoP</code> header。實作時，token 請求應帶 proof（RFC 9449 要求所有 token 請求都帶，含 refresh）。</div>
+</section>
+
+<section class="card">
+  <h2>5. 長時間運作：不讓 refresh token 變成最大的洞</h2>
+  <p>跑好幾週的 agent 需要 refresh token，它是系統裡壽命最長的憑證。三道保險：</p>
+  <div class="grid2">
+    <div class="box good"><span class="tag">① 綁金鑰</span><p>DPoP 綁定的 refresh token 對小偷和 access token 一樣沒用。網站稱這是「這一頁上價值最高的一行設定」。</p></div>
+    <div class="box good"><span class="tag">② 輪換</span><p>每次使用就發新的、作廢舊的。舊 token 被重放代表被偷，回應是殺掉整個 grant。</p></div>
+  </div>
+  <div class="box good" style="margin-top:12px"><span class="tag">③ 給整個 grant 一個結束日</span><p>用 refresh-token-expiration 草案，讓 server 宣告授權何時到期（<code>authorization_expires_in</code>），agent 能在合理時機重新請求，而不是凌晨三點失敗。</p></div>
+
+  <h3 style="margin-top:16px">互動：小偷拿到 refresh token</h3>
+  <div class="sim">
+    <div class="ctl">
+      <label><input type="checkbox" id="bound"> refresh token 綁定 DPoP 金鑰</label>
+      <label><input type="checkbox" id="rot" checked> 啟用 refresh token 輪換</label>
+      <div class="row"><button class="btn on" data-a="thief">小偷先用</button><button class="btn" data-a="legit">合法 agent 先用，小偷後用舊的</button></div>
+      <label><input type="checkbox" id="exp"> grant 已超過授權到期日</label>
+    </div>
+    <div><div class="result" id="r5"></div><div class="screen"><b>發生了什麼</b><span id="s5"></span></div></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>6. 當 agent 不是 client：誰在行動要寫下來</h2>
+  <p>持有 token 的軟體，可能是一個「幫別人跑 agent」的服務，token 應該這樣說。RFC 8693 的 <code>act</code> claim 指出代表 subject 操作的 actor，而且可以巢狀。「誰在行動」要寫下來，不要靠推論。</p>
+  <div class="row"><button class="btn on" data-c="1">單層</button><button class="btn" data-c="2">服務代跑 agent</button><button class="btn" data-c="3">再轉給子 agent</button></div>
+  <div class="chain" id="chain"></div>
+  <pre><code id="actj"></code></pre>
+  <div class="note">網站這一頁只出現 <code>act</code>，沒有 <code>may_act</code>（後者表示「誰被允許代為行動」，屬 RFC 8693 的另一半）。</div>
+</section>
+
+<section class="card">
+  <h2>7. 在整條階梯中的位置</h2>
+  <p><b>00 → 01：</b>00 解決「我是誰」，01 加上「替誰」，token 的 <code>sub</code> 變成使用者，<code>client_id</code> 變成 agent。<br>
+  <b>01 → 02：</b>agent 要去連一個沒註冊過的服務，而且 client ID 要怎麼來？<br>
+  <b>01 → 04：</b>CIBA 在這裡出現，到 04 變成「真的沒人在場」的骨幹。<br>
+  <b>用到的規格：</b>RFC 7636、OAuth 2.1、RFC 9126、RFC 8628、CIBA、RFC 10027、RFC 9449、refresh-token-expiration draft、RFC 8693。</p>
+  <p class="foot">資料來源：oauthforagents.dev Scenario 01（2026-08 狀態）。本專案另有 <a href="scenarios_00_01_explainer.html">Scenario 00 / 01 對照頁</a>，著重在兩者的風險與憑證結構比較。</p>
+</section>
+
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+/* 1 */
+const TOK={
+ s0:{j:`{ "sub": "ticket-summarizer",      // agent 本身\n  "scope": "tickets.read",\n  "aud": "https://tickets.example.com/" }`,b:"這個 agent 能碰的那個 API 範圍。沒有任何人被牽涉。",w:"授權伺服器：發 token 時就決定了。"},
+ s1:{j:`{ "sub": "user:9f3c21",            // 資源擁有者\n  "client_id": "calendar-agent",   // 用戶端（軟體）\n  "scope": "calendar.read",\n  "aud": "https://cal.example.com/",\n  "cnf": { "jkt": "0ZcOCORZ..." } }`,b:"一個使用者、一種能力。agent 被攻破不等於公司被攻破。",w:"授權伺服器與使用者的同意；API 只需信 token。"},
+ bad:{j:`// agent 的 service account\n{ "sub": "calendar-agent", "scope": "calendar.admin" }\n\nGET /calendar?user_id=9f3c21     ← agent 自己填`,b:"所有人的行事曆。唯一的限制是 agent 的『良好行為』。",w:"agent 自己（最不可信的元件）。被 prompt injection 一次就能換 user_id。"}
+};
+function tok(k){$("#tok").textContent=TOK[k].j;$("#blast").textContent=TOK[k].b;$("#who").textContent=TOK[k].w;
+  document.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===k));}
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>tok(b.dataset.t));tok("s0");
+
+/* 3 */
+const SIT={
+ b:["Authorization code + PKCE","RFC 7636（OAuth 2.1 強制）、RFC 9126 PAR","PAR 先把參數直接推給 AS，瀏覽器裡沒有東西能竄改請求；同意畫面依 AS 直接從 agent 收到的內容渲染。","瀏覽器可用時的預設與正確答案。"],
+ d:["Device authorization grant","RFC 8628","agent 顯示短代碼與網址，使用者在另一台裝置核准，agent 輪詢。authorization_pending 是文件化、預期中的狀態，意思是「在等人」，不是錯誤。","沒有瀏覽器，但使用者能看到終端機或畫面。"],
+ c:["CIBA","OpenID CIBA Core 1.0","agent 指名使用者，server 把核准提示推到他手機，沒有重導向。網站說這會成為 Scenario 04（人真的不在場）的骨幹。","你知道使用者是誰，而且能帶外聯絡。"]
+};
+function sit(k){const s=SIT[k];$("#sitp").innerHTML=`<div class="dir" style="font-weight:700;color:var(--primary)"></div><p><b>規格：</b><span></span></p><p></p><p><b>適用：</b><span></span></p>`;
+  const p=$("#sitp");p.querySelector(".dir").textContent=s[0];p.querySelectorAll("span")[0].textContent=s[1];p.querySelectorAll("p")[1].textContent=s[2];p.querySelectorAll("span")[1].textContent=s[3];
+  document.querySelectorAll("[data-s]").forEach(b=>b.classList.toggle("on",b.dataset.s===k));}
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>sit(b.dataset.s));sit("b");
+
+/* 4 */
+const ACT=[["Agent","無頭"],["授權伺服器","AS"],["使用者","手機"],["行事曆 API","資源"]];
+const ST=[
+ {on:[0,1],t:"1. Agent → AS：要 device code",d:"指名 API 與 scope，並附 DPoP proof，讓 token 之後綁定它的金鑰。",c:"POST /device_authorization\nDPoP: <proof>\nclient_id=calendar-agent&scope=calendar.read\n&resource=https://cal.example.com/"},
+ {on:[1,0],t:"2. AS → Agent：回傳代碼",d:"device_code（給 agent 輪詢用）、user_code（給人看）、verification_uri。",c:"200 OK\n{ \"device_code\": \"...\", \"user_code\": \"WDJB-MJHT\",\n  \"verification_uri\": \"https://auth.example.com/device\",\n  \"expires_in\": 900, \"interval\": 5 }"},
+ {on:[0,2],t:"3. Agent → 使用者：顯示網址與代碼",d:"使用者在手機登入，看到點名 agent 與要存取範圍的同意畫面。",c:"請在手機開啟 https://auth.example.com/device\n輸入代碼：WDJB-MJHT"},
+ {on:[0,1],t:"4. Agent 輪詢 token endpoint",d:"每 5 秒一次；使用者還沒完成就回 authorization_pending；被要求就用 slow_down 放慢。",c:"POST /token\ngrant_type=urn:ietf:params:oauth:grant-type:device_code\n&device_code=...&client_id=calendar-agent\n\n400 Bad Request\n{ \"error\": \"authorization_pending\" }   // 不是失敗，是狀態"},
+ {on:[1,0],t:"5. AS → Agent：發 token",d:"DPoP 綁定的 access token：subject 是使用者、client 是 agent；另有 DPoP 綁定的 refresh token。",c:"{ \"access_token\": \"...\", \"token_type\": \"DPoP\",\n  \"refresh_token\": \"...\" }\n// sub=user:9f3c21, client_id=calendar-agent"},
+ {on:[0,3],t:"6. Agent → 行事曆 API",d:"API 日誌同時寫出「人」和「軟體」。",c:"GET /calendar\nAuthorization: DPoP <token>\nDPoP: <proof, ath=...>"}
+];
+let cur=0;
+function stp(){const s=ST[cur];
+  $("#actors").innerHTML=ACT.map((x,i)=>`<div class="actor ${s.on.includes(i)?'on':''}">${x[0]}<small>${x[1]}</small></div>`).join("");
+  $("#stepbar").innerHTML=ST.map((_,i)=>`<button class="sb ${i===cur?'on':i<cur?'done':''}" data-i="${i}">${i+1}</button>`).join("");
+  $("#panel").innerHTML=`<div class="dir"></div><p></p><pre><code></code></pre>`;
+  $("#panel .dir").textContent=s.t;$("#panel p").textContent=s.d;$("#panel code").textContent=s.c;}
+$("#stepbar").onclick=e=>{const b=e.target.closest("[data-i]");if(b){cur=+b.dataset.i;stp()}};
+$("#prev").onclick=()=>{cur=Math.max(0,cur-1);stp()};$("#next").onclick=()=>{cur=Math.min(5,cur+1);stp()};stp();
+
+/* 5 */
+let act="thief";
+document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{act=b.dataset.a;document.querySelectorAll("[data-a]").forEach(x=>x.classList.toggle("on",x===b));s5()});
+["bound","rot","exp"].forEach(i=>document.getElementById(i).onchange=s5);
+function s5(){
+  const bound=$("#bound").checked,rot=$("#rot").checked,exp=$("#exp").checked;
+  let c,r,s;
+  if(exp){c="ok";r="授權已到期：兩邊都失敗";s="refresh 回 invalid_grant。依草案，refresh token 與 access token 都不得比授權活得更久，agent 應啟動新的授權流程。";}
+  else if(bound){c="ok";r="小偷被擋下";s="沒有綁定的私鑰就簽不出 DPoP proof；拿到 refresh token 也換不到 token。（RFC 9449：所有 token 請求都需要 proof，含 refresh）";}
+  else if(!rot){c="no";r="小偷可無限期使用";s="refresh token 沒綁定也不輪換：偷到就能反覆換 access token，直到授權結束。沒有任何訊號能發現被偷。";}
+  else if(act==="thief"){c="mid";r="小偷先換成功；合法 agent 之後會失敗";s="輪換讓舊 token 作廢，合法 agent 下次 refresh 被拒，這就是被偷的訊號：此時應殺掉整個 grant。但小偷已經拿到一組新 token。";}
+  else{c="ok";r="偵測到重放：整個 grant 被殺";s="合法 agent 先換了新 token；小偷之後出示舊 token，AS 視為被偷，作廢整個 grant，兩邊都要重新授權。";}
+  const el=$("#r5");el.className="result "+c;el.textContent=r;$("#s5").textContent=s;
+}
+s5();
+
+/* 6 */
+const CH={1:["使用者 user:9f3c21","agent:calendar-agent"],2:["使用者 user:9f3c21","服務 svc:agent-host","agent:calendar-agent"],3:["使用者 user:9f3c21","服務 svc:agent-host","agent:planner","agent:calendar-agent"]};
+function chain(n){
+  const ids=["user:9f3c21","svc:agent-host","agent:planner","agent:calendar-agent"];
+  const list=CH[n],sel=n===1?[ids[0],ids[3]]:n===2?[ids[0],ids[1],ids[3]]:ids;
+  $("#chain").innerHTML=list.map((x,i)=>(i?'<span>→</span>':'')+`<span class="node">${x}</span>`).join("");
+  // sub = first; act nests outward-in: current actor outermost
+  // 最外層 act 是目前的 actor（鏈上最後一個），內層是先前的 actor
+  const cur=sel.slice(1).reverse();let o=null;
+  for(let i=cur.length-1;i>=0;i--){o=o?{sub:cur[i],act:o}:{sub:cur[i]}}
+  $("#actj").textContent=JSON.stringify({sub:sel[0],act:o},null,2);
+  document.querySelectorAll("[data-c]").forEach(b=>b.classList.toggle("on",+b.dataset.c===n));}
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>chain(+b.dataset.c));chain(1);
+</script>
+</body>
+</html>

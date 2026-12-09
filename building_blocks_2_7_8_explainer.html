@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Building blocks ②⑦⑧：降低 token 價值、結束存取、基本規則</title>
+<style>
+:root{--bg:#f6f8fb;--surface:#fff;--alt:#f0f4fa;--text:#182230;--muted:#4b5a6e;--border:#d7e0ec;--primary:#1d4ed8;--psoft:#e8f0fe;--accent:#0f766e;--asoft:#e6f6f4;--warn:#b45309;--wsoft:#fef3c7;--danger:#b91c1c;--dsoft:#fee2e2;--ok:#15803d;--oksoft:#dcfce7;--shadow:0 6px 20px rgba(24,34,48,.06);--r:14px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.75;font-size:16px}
+.container{max-width:1000px;margin:0 auto;padding:20px 16px 56px}
+header.hero{background:linear-gradient(135deg,#0f172a,#1d4ed8 60%,#0f766e);color:#fff;padding:28px 24px;border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:20px}
+.badge{display:inline-block;background:rgba(255,255,255,.18);font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;margin-bottom:10px}
+header.hero h1{margin:0 0 10px;font-size:clamp(21px,3.8vw,31px);line-height:1.3}
+header.hero p{margin:0;max-width:780px;color:rgba(255,255,255,.94)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.tab{flex:1;min-width:200px;border:2px solid var(--border);background:#fff;border-radius:12px;padding:10px 14px;cursor:pointer;font:inherit;text-align:left}
+.tab b{display:block;font-size:15px}.tab span{font-size:13px;color:var(--muted)}
+.tab.on{border-color:var(--primary);background:var(--psoft)}
+.pane{display:none}.pane.on{display:block}
+section.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px 20px;margin-bottom:22px;box-shadow:var(--shadow)}
+h2{margin:0 0 12px;font-size:21px;line-height:1.35}h3{margin:0 0 6px;font-size:17px}
+p{margin:0 0 10px}p:last-child{margin:0}
+code{background:var(--alt);padding:1px 6px;border-radius:5px;font-size:.9em}
+pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13px;line-height:1.55;margin:8px 0}
+pre code{background:none;padding:0;color:inherit}
+.lead{background:var(--psoft);border-left:4px solid var(--primary);padding:14px 16px;border-radius:8px;margin-bottom:14px}
+.note{background:var(--wsoft);border-left:4px solid var(--warn);padding:12px 14px;border-radius:8px;margin-top:12px;font-size:15px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.box{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--alt)}
+.box.good{background:#f2fbf8;border-color:#b7e4d8}.box.bad{background:#fff7f7;border-color:#f3c5c5}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;margin-bottom:6px;background:var(--asoft);color:var(--accent)}
+.bad .tag{background:var(--dsoft);color:var(--danger)}
+.spec{font-size:12px;font-weight:700;color:var(--muted)}
+details{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
+summary{cursor:pointer;font-weight:700}details[open]{background:var(--psoft)}
+.btn{border:1px solid var(--border);background:#fff;border-radius:8px;padding:6px 14px;cursor:pointer;font:inherit;font-size:14px}
+.btn:hover{border-color:var(--primary);color:var(--primary)}.btn.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.sim{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ctl label{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:15px;cursor:pointer}
+.ctl input[type=checkbox]{margin-top:6px}.ctl input[type=range]{width:100%}
+.result{border-radius:12px;padding:14px 16px;font-weight:600;margin-bottom:8px}
+.result.ok{background:var(--oksoft);color:var(--ok)}.result.no{background:var(--dsoft);color:var(--danger)}.result.mid{background:var(--wsoft);color:var(--warn)}
+.screen{border:1px dashed var(--border);border-radius:10px;padding:10px 12px;background:var(--alt);font-size:14px;margin-top:8px}
+.screen b{display:block;font-size:12px;color:var(--muted)}
+.bar{height:16px;border-radius:8px;background:var(--alt);overflow:hidden;border:1px solid var(--border)}
+.bar>i{display:block;height:100%;background:var(--danger);transition:.2s}
+.barlab{display:flex;justify-content:space-between;font-size:13.5px;margin:6px 0 3px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td,th{border-bottom:1px solid var(--border);padding:8px;text-align:left;vertical-align:top}th{background:var(--alt)}
+.chk{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin-bottom:6px;cursor:pointer;background:#fff}
+.chk.on{background:#f2fbf8;border-color:#b7e4d8}
+.chk input{margin-top:7px}
+.foot{text-align:center;color:var(--muted);font-size:14px;margin-top:10px}
+@media(max-width:760px){.grid2,.grid3,.sim{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header class="hero">
+  <span class="badge">Building blocks · 第 ②、⑦、⑧ 組</span>
+  <h1>讓 token 不值得偷、讓存取能結束、把基本規則守好</h1>
+  <p>網站對第 ② 組的說法是「agent 洩漏憑證的方式和後端不同，這些規格讓洩漏的 token 變得無聊」；第 ⑦ 組是「最不起眼，但事故時你最在意」；第 ⑧ 組是「怎麼做以上所有事，又不引入令人後悔的東西」。</p>
+</header>
+
+<div class="tabs" id="tabs">
+  <button class="tab on" data-p="p2"><b>② 讓 token 不值得偷</b><span>DPoP · RFC 8707 · PKCE · PAR · 9207 · 9068</span></button>
+  <button class="tab" data-p="p7"><b>⑦ 結束存取</b><span>7009 · 7662/9701 · 到期草案 · SSF/CAEP/RISC</span></button>
+  <button class="tab" data-p="p8"><b>⑧ 基本規則</b><span>OAuth 2.1 · 9700 · 10017 · MCP</span></button>
+</div>
+
+<!-- ============ ② ============ -->
+<div class="pane on" id="p2">
+<section class="card">
+  <h2>② 六個規格各擋一種洩漏</h2>
+  <div class="grid3">
+    <div class="box"><span class="spec">RFC 9449</span><h3>DPoP</h3><p>token 綁定 client 持有的金鑰；每次請求附一份新簽的 proof。網站稱它是清單上「單一價值最高的改變」。</p></div>
+    <div class="box"><span class="spec">RFC 8707</span><h3>Resource Indicators</h3><p>client 指明 token 要給哪個 API，AS 做 audience 綁定。是 confused deputy 的結構性防禦。</p></div>
+    <div class="box"><span class="spec">RFC 7636</span><h3>PKCE</h3><p>把授權碼綁到發起請求的 client。OAuth 2.1 強制。</p></div>
+    <div class="box"><span class="spec">RFC 9126</span><h3>PAR</h3><p>請求參數直接送 AS，換回一個參考值，敏感內容不經瀏覽器。送 authorization_details 時「必備」。</p></div>
+    <div class="box"><span class="spec">RFC 9207</span><h3>Issuer Identification</h3><p>授權回應帶 issuer，防 client 被餵到錯的 AS。「一個參數，擋一整類攻擊」。</p></div>
+    <div class="box"><span class="spec">RFC 9068</span><h3>JWT Access Token Profile</h3><p>統一 JWT access token 的形狀，resource server 可本地驗證並對 claims 有共識。</p></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>DPoP：每次請求都要「現場簽名」</h2>
+  <p>Proof 是一個 JWT（<code>typ: dpop+jwt</code>），header 帶公鑰 <code>jwk</code>，payload 必含 <code>jti</code>、<code>htm</code>（方法）、<code>htu</code>（URL，不含 query）、<code>iat</code>；出示 token 時再加 <code>ath</code>（access token 的 SHA-256），server 給了 nonce 就帶 <code>nonce</code>。</p>
+<pre><code>POST /token                       ← 取得綁定 token
+DPoP: &lt;proof, htm=POST, htu=https://auth.example.com/token&gt;
+→ { "token_type": "DPoP", ... }   且 token 內含 cnf.jkt（金鑰指紋）
+
+GET /tickets                       ← 使用 token
+Authorization: DPoP &lt;access token&gt;
+DPoP: &lt;proof, htm=GET, htu=https://tickets.example.com/tickets, ath=...&gt;</code></pre>
+  <div class="lead">Scenario 00 的實作：token 5 分鐘有效、<code>resource</code> 指向 <code>https://tickets.example.com/</code>、<code>aud</code> 對應、再加 <code>cnf.jkt</code>。網站的比較表說，被盜後「只有幾分鐘，而且必須同時拿到私鑰」才有用。</div>
+
+  <h3>互動：你偷到了什麼？</h3>
+  <div class="sim">
+    <div class="ctl">
+      <div class="row"><button class="btn on" data-bm="bearer">一般 Bearer token</button><button class="btn" data-bm="dpop">DPoP</button><button class="btn" data-bm="dpopn">DPoP + server nonce</button></div>
+      <div class="row" id="stealRow">
+        <button class="btn on" data-st="tok">只偷到 access token</button>
+        <button class="btn" data-st="proof">另外截到一份舊 proof</button>
+        <button class="btn" data-st="key">連私鑰一起偷（例如整台 agent 淪陷）</button>
+      </div>
+      <label><input type="checkbox" id="wrongAud"> 把 token 拿去打另一個 API（billing，非 tickets）</label>
+      <label><input type="checkbox" id="aud8707" checked> 發 token 時有帶 <code>resource</code>（audience 綁定）</label>
+    </div>
+    <div>
+      <div class="result" id="r2"></div>
+      <div class="screen"><b>資源端檢查到</b><span id="s2"></span></div>
+      <div class="screen"><b>對應規格</b><span id="c2"></span></div>
+    </div>
+  </div>
+  <div class="note">DPoP 不是 client 認證，也不能取代 HTTPS。若攻擊者能在瀏覽器頁面內執行程式（XSS），仍可替自己簽 proof；RFC 10017 也提醒，攻擊者可以自己建一組金鑰去取得新 token。</div>
+</section>
+
+<section class="card">
+  <h2>Resource Indicators 與其他四個的重點</h2>
+  <details><summary>RFC 8707：<code>resource</code> 參數的規則</summary><p>值必須是絕對 URI、不可含 fragment、不建議含 query，可重複。可用於授權請求與所有 grant 的 token 請求（含 refresh）。AS 應限制 audience（JWT 的 <code>aud</code>）；不接受的目標回 <code>invalid_target</code>。多租戶主機要把 tenant 路徑放進 URI；一個 token 最好只給一個 resource。</p></details>
+  <details><summary>PKCE（RFC 7636）</summary><p>防授權碼被攔截後換 token。RFC 9700：public client 必須用，confidential 建議用；AS 要支援並強制檢查 <code>code_verifier</code>（防降級）。</p></details>
+  <details><summary>PAR（RFC 9126）</summary><p>請求先 POST 到 AS，回傳 <code>request_uri</code>；授權導向只帶這個參考值。結構化的 <code>authorization_details</code>（Scenario 03）通常很大又敏感，非用不可。</p></details>
+  <details><summary>RFC 9207 issuer 識別</summary><p>授權回應附 <code>iss</code>，client 比對自己送出請求的那個 AS。MCP 規範要求 client 記錄預期 issuer，驗證失敗不得處理該回應。</p></details>
+  <details><summary>RFC 9068 JWT access token</summary><p><code>typ: at+jwt</code>，標準 claims（含 <code>aud</code>、<code>cnf</code>、RFC 9470 的 <code>acr</code> / <code>auth_time</code>）。resource server 要檢查 <code>typ</code>，防止把別種 JWT 當 access token 吃進去。</p></details>
+</section>
+</div>
+
+<!-- ============ ⑦ ============ -->
+<div class="pane" id="p7">
+<section class="card">
+  <h2>⑦ 四個工具，各管不同範圍</h2>
+  <div class="grid2">
+    <div class="box"><span class="spec">RFC 7009</span><h3>Token Revocation</h3><p><code>POST /revoke</code>，<code>token</code> 必填，<code>token_type_hint</code> 選填。撤銷 refresh token 應連帶使同一 grant 的 access token 失效。網站提醒：它「只涵蓋一個 AS」。</p></div>
+    <div class="box"><span class="spec">RFC 7662 / 9701</span><h3>Token Introspection</h3><p>問 AS「這個 token 還有效嗎？」。回應 <code>active</code> 加 <code>scope</code>、<code>exp</code>、<code>aud</code>… 無效時只回 <code>{"active": false}</code>。RFC 9701 讓回應變成簽名 JWT（<code>typ: token-introspection+jwt</code>）。</p></div>
+    <div class="box"><span class="spec">draft-ietf-oauth-refresh-token-expiration</span><h3>授權到期通知</h3><p>token 回應新增 <code>refresh_token_timeout</code>（秒）與 <code>authorization_expires_in</code>，讓無人值守的 agent 在適當時機重新授權，而不是做到一半失敗。</p></div>
+    <div class="box"><span class="spec">OpenID SSF / CAEP / RISC</span><h3>即時訊號</h3><p>用 SET（<code>typ: secevent+jwt</code>）以推送或輪詢傳遞「session 結束、憑證變更、風險升高、帳號停用」。網站說：「落後的是部署，不是規格。」</p></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>互動：事故當下，被偷的 token 還能用多久？</h2>
+  <p>假設在 t = 0 token 被偷，第 D 分鐘才發現並處理。調整參數，看「來源網域」與「其他網域」的暴露時間。</p>
+  <div class="sim">
+    <div class="ctl">
+      <div class="row">
+        <button class="btn on" data-rm="none">什麼都不做（等過期）</button>
+        <button class="btn" data-rm="rev">撤銷 + RS 做 introspection</button>
+        <button class="btn" data-rm="ssf">SSF / CAEP 訊號</button>
+      </div>
+      <label>token 壽命 L：<b id="vL">30</b> 分<input type="range" id="L" min="1" max="60" value="30"></label>
+      <label>發現時間 D：<b id="vD">10</b> 分<input type="range" id="D" min="0" max="60" value="10"></label>
+      <label>資源端快取決策 C：<b id="vC">5</b> 分<input type="range" id="C" min="0" max="15" value="5"></label>
+      <label><input type="checkbox" id="local"> 資源端用 JWT 本地驗證（不呼叫 introspection）</label>
+    </div>
+    <div>
+      <div class="result" id="r7"></div>
+      <div class="barlab"><span>來源網域（簽發 token 的 AS）</span><span id="t1"></span></div><div class="bar"><i id="b1"></i></div>
+      <div class="barlab"><span>其他網域 / 夥伴（鏈上的下游）</span><span id="t2"></span></div><div class="bar"><i id="b2"></i></div>
+      <div class="screen"><b>解讀</b><span id="s7"></span></div>
+    </div>
+  </div>
+  <div class="note">這個模型是教學用的簡化：不含傳播延遲，也沒有 refresh token 的情況。核心訊息來自網站 Scenario 06：「服務若把快取的決策維持到過期，就把五秒的問題變成五分鐘的問題」。</div>
+</section>
+
+<section class="card">
+  <h2>SSF 事件目錄（CAEP 與 RISC 各管什麼）</h2>
+  <p>點事件看內容。注意：<code>account-disabled</code> 屬於 RISC，不屬於 CAEP；<code>session-revoked</code>、<code>credential-change</code> 屬於 CAEP。</p>
+  <div class="row" id="evb"></div>
+  <div class="screen" id="evd"></div>
+  <details style="margin-top:10px"><summary>SET 長什麼樣</summary>
+<pre><code>{ "iss": "https://idp.example.com", "aud": "https://rp.example.com",
+  "iat": 1787890000, "jti": "...", "txn": "...",
+  "sub_id": { "format": "email", "email": "user@example.com" },
+  "events": { "https://schemas.openid.net/secevent/risc/event-type/account-disabled":
+              { "reason": "hijacking" } } }</code></pre>
+  <p>header 的 <code>typ</code> 必須是 <code>secevent+jwt</code>；SET 內不可有 <code>sub</code>（用 <code>sub_id</code>）和 <code>exp</code>。推送用 <code>urn:ietf:rfc:8935</code>、輪詢用 <code>urn:ietf:rfc:8936</code>；探索端點是 <code>/.well-known/ssf-configuration</code>。</p></details>
+</section>
+
+<section class="card">
+  <h2>授權到期：讓 agent 知道「何時要重新問人」</h2>
+<pre><code>{ "access_token": "...", "refresh_token": "...",
+  "refresh_token_timeout": 604800,       // 7 天沒用就失效
+  "authorization_expires_in": 864000 }   // 使用者的授權 10 天後到期</code></pre>
+  <p>規則：refresh token 與 access token 都不得比授權活得更久；到期後 refresh 會回 <code>invalid_grant</code>，client 應啟動新的授權流程。Introspection 不應重置 timeout。AS 以 <code>refresh_token_expiration_types_supported</code>（<code>authorization</code> / <code>token_timeout</code>）宣告支援。</p>
+  <div class="note">草案內文標示的類別是 Informational，目前是 WG 文件 -03（2026-07 更新）。</div>
+</section>
+</div>
+
+<!-- ============ ⑧ ============ -->
+<div class="pane" id="p8">
+<section class="card">
+  <h2>⑧ 五份「基準」文件</h2>
+  <div class="grid2">
+    <div class="box"><span class="spec">draft-ietf-oauth-v2-1</span><h3>OAuth 2.1</h3><p>把壞選項拿掉：PKCE 必備、無 implicit / password grant、redirect URI 精確比對。網站稱它是 MCP 的基準。</p></div>
+    <div class="box"><span class="spec">RFC 9700（BCP 240）</span><h3>Security BCP</h3><p>「十五年的攻擊與緩解，一份文件」。更新版（security-topics-update）仍在 WG 進行。</p></div>
+    <div class="box"><span class="spec">RFC 10017</span><h3>Browser-Based Apps</h3><p>「大致上：別把 token 放在瀏覽器裡」。建議 BFF（後端持有 token）、token-mediating backend，或最後才是瀏覽器內 public client。</p></div>
+    <div class="box"><span class="spec">MCP Authorization</span><h3>公開的組裝範例</h3><p>非 IETF 文件。把 OAuth 2.1、PRM、resource indicators、issuer 驗證、CIMD 組在一起。</p></div>
+  </div>
+  <div class="note"><b>狀態要小心：</b>網站把 <code>draft-klrc-aiagent-auth</code> 列為「個人 draft、從另一端論述同一件事」。但我今天（2026-12）查到它在 datatracker 上已是 <b>Expired / archived</b>，標示由 WIMSE WG 的 <code>draft-ietf-wimse-aims</code>（AI Identity Management System）取代，最後版本 -03（2026-07）。我沒有讀取後繼草案，引用前請先確認。</div>
+</section>
+
+<section class="card">
+  <h2>RFC 9700 的標題規則</h2>
+  <details open><summary>MUST / MUST NOT</summary>
+    <p>• redirect URI 必須精確比對（原生 app 的 loopback 埠號除外）<br>• public client 必須用 PKCE<br>• 不得使用 resource owner password grant<br>• 不得走未加密連線傳授權回應<br>• 使用多個 AS 的 client 必須有 mix-up 防禦（RFC 9207 <code>iss</code>）</p></details>
+  <details><summary>SHOULD</summary>
+    <p>• 不使用 implicit grant（response type <code>token</code>）<br>• AS 與 RS 應用 sender-constrained（mTLS 或 DPoP）並限制 audience 的 token<br>• 可行時強制 client 認證，建議非對稱方法<br>• public client 的 refresh token 必須綁定或輪換（MUST）</p></details>
+  <p class="foot" style="margin-top:8px">備註：9700 與 10017 的後半部我是用摘要資料讀的，上面列的是前半部原文能確認的標題規則。</p>
+</section>
+
+<section class="card">
+  <h2>互動：你的 MCP / agent 實作守住了嗎？</h2>
+  <p>勾選你已做到的項目（取自 MCP Authorization 規範對 client / server 的要求，與 RFC 9700）。沒勾的會列出後果。</p>
+  <div class="sim">
+    <div id="chks"></div>
+    <div>
+      <div class="result" id="r8"></div>
+      <div class="barlab"><span>完成度</span><span id="p8t"></span></div><div class="bar"><i id="b8" style="background:var(--ok)"></i></div>
+      <div class="screen"><b>缺口與後果</b><div id="gaps"></div></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<p class="foot">資料來源：oauthforagents.dev building-blocks 與 Scenario 00 / 06（網站標示 2026-08 狀態）、各 RFC / draft 原文（RFC 9449、9700、10017 與 SSF 為前半原文加後半摘要）、MCP 授權草案頁。</p>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+document.getElementById("tabs").onclick=e=>{const t=e.target.closest(".tab");if(!t)return;
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===t));
+  document.querySelectorAll(".pane").forEach(x=>x.classList.toggle("on",x.id===t.dataset.p));};
+
+/* ---- ② ---- */
+let bm="bearer",st="tok";
+document.querySelectorAll("[data-bm]").forEach(b=>b.onclick=()=>{bm=b.dataset.bm;document.querySelectorAll("[data-bm]").forEach(x=>x.classList.toggle("on",x===b));s2()});
+document.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{st=b.dataset.st;document.querySelectorAll("[data-st]").forEach(x=>x.classList.toggle("on",x===b));s2()});
+["wrongAud","aud8707"].forEach(i=>document.getElementById(i).onchange=s2);
+function s2(){
+  const wrong=$("#wrongAud").checked,aud=$("#aud8707").checked;
+  let cls,r,s,c;
+  if(wrong&&aud){cls="ok";r="被擋下：audience 不符";s="token 的 aud 是 tickets，不是 billing。";c="RFC 8707（resource）+ RFC 9068（aud）";}
+  else if(bm==="bearer"){
+    cls="no";r="攻擊成功：誰持有誰就能用";
+    s=wrong?"沒有 audience 綁定，billing 接受了為 tickets 簽的 token（confused deputy）。":"Bearer token 沒有任何持有者證明。";
+    c="沒有 sender 綁定。建議：DPoP（RFC 9449）";
+  }else if(st==="key"){
+    cls="no";r="攻擊成功：金鑰也被偷了";
+    s="攻擊者能為任何請求簽出新的 proof。";c="DPoP 擋不住「私鑰外洩」。需要金鑰不可匯出（TPM/HSM）、短效 token、撤銷與即時訊號（見 ⑦）";
+  }else if(st==="tok"){
+    cls="ok";r="被擋下：缺少 proof";
+    s="請求沒有（或無法產生）針對這個 method 與 URL 的簽名，且 token 的 cnf.jkt 對不上攻擊者的金鑰。";c="RFC 9449：cnf.jkt + DPoP proof";
+  }else{ // proof
+    if(bm==="dpopn"){cls="ok";r="被擋下：proof 已過期或 nonce 不符";s="舊 proof 的 iat / nonce 與 server 當前的不符，jti 也已出現過。";c="RFC 9449：server nonce（use_dpop_nonce）、jti、iat 窗口";}
+    else{cls="mid";r="只在極小窗口內可能重放同一個請求";s="舊 proof 綁定 htm / htu / ath，只能重放「同一個請求」，且受 iat 窗口與 jti 去重限制；沒有 server nonce 時，預先產生的 proof 仍可能被用。";c="RFC 9449：htm/htu/ath 綁定；建議加 server nonce";}
+  }
+  const el=$("#r2");el.className="result "+cls;el.textContent=r;$("#s2").textContent=s;$("#c2").textContent=c;
+}
+s2();
+
+/* ---- ⑦ ---- */
+let rm="none";
+document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{rm=b.dataset.rm;document.querySelectorAll("[data-rm]").forEach(x=>x.classList.toggle("on",x===b));s7()});
+["L","D","C","local"].forEach(i=>document.getElementById(i).oninput=s7);
+function s7(){
+  const L=+$("#L").value,D=+$("#D").value,C=+$("#C").value,loc=$("#local").checked;
+  $("#vL").textContent=L;$("#vD").textContent=D;$("#vC").textContent=C;
+  let e1,e2,msg;
+  if(D>=L){e1=e2=L;msg="發現時 token 已經過期，沒有任何機制能再縮短暴露時間。";}
+  else if(rm==="none"){e1=e2=L;msg="只能等 token 自然過期。壽命越短越好，但這是唯一的手段。";}
+  else if(rm==="rev"){
+    e1=loc?L:Math.min(L,D+C);
+    e2=L;
+    msg=loc?"資源端本地驗證 JWT，根本不知道撤銷；撤銷只擋得住 refresh。":"撤銷只對簽發它的 AS 有效，且資源端要真的去 introspect；快取 C 分鐘內仍會放行。下游網域完全不知情。";
+  }else{
+    e1=Math.min(L,D+C);e2=Math.min(L,D+C);
+    msg="訊號能同時通知訂閱的各方；但若各服務把決策快取到過期，仍會有 C 分鐘的落差。這就是網站說的「部署落後」。";
+  }
+  const ok=Math.max(e1,e2)<=D+C&&rm!=="none"?"ok":(Math.max(e1,e2)>=L?"no":"mid");
+  const r=$("#r7");r.className="result "+(Math.max(e1,e2)>=L?"no":ok==="ok"?"ok":"mid");
+  r.textContent=Math.max(e1,e2)>=L?"暴露最長 "+L+" 分（等同 token 壽命）":"暴露縮短到約 "+Math.max(e1,e2)+" 分";
+  $("#t1").textContent=e1+" 分";$("#t2").textContent=e2+" 分";
+  $("#b1").style.width=(e1/60*100)+"%";$("#b2").style.width=(e2/60*100)+"%";
+  $("#s7").textContent=msg;
+}
+s7();
+const EV=[
+ ["session-revoked","CAEP","某 session 被撤銷。沒有事件專屬欄位。"],
+ ["token-claims-change","CAEP","token 的 claims 改變；<code>claims</code> 欄位必填，含新值。"],
+ ["credential-change","CAEP","憑證建立/撤銷/更新/刪除。<code>credential_type</code>、<code>change_type</code> 必填。"],
+ ["assurance-level-change","CAEP","保證等級升降：<code>namespace</code>、<code>current_level</code>，可有 <code>change_direction</code>。"],
+ ["device-compliance-change","CAEP","裝置合規狀態：<code>compliant</code> ↔ <code>not-compliant</code>。"],
+ ["risk-level-change","CAEP","風險升降：<code>current_level</code>（LOW/MEDIUM/HIGH）、<code>principal</code>。"],
+ ["account-disabled","RISC","帳號被停用；可有 <code>reason</code>（<code>hijacking</code> / <code>bulk-account</code>）。"],
+ ["credential-compromise","RISC","憑證外洩；<code>credential_type</code> 必填。"],
+ ["account-credential-change-required","RISC","要求使用者變更憑證。"]
+];
+$("#evb").innerHTML=EV.map((e,i)=>`<button class="btn ${i?'':'on'}" data-e="${i}">${e[0]}</button>`).join("");
+function ev(i){$("#evd").innerHTML=`<b>${EV[i][1]}</b>`+EV[i][2]+"<br><small>事件 URI 前綴："+(EV[i][1]==="CAEP"?"https://schemas.openid.net/secevent/caep/event-type/":"https://schemas.openid.net/secevent/risc/event-type/")+"</small>";
+  document.querySelectorAll("[data-e]").forEach(x=>x.classList.toggle("on",+x.dataset.e===i));}
+$("#evb").onclick=e=>{const b=e.target.closest("[data-e]");if(b)ev(+b.dataset.e)};ev(0);
+
+/* ---- ⑧ ---- */
+const CK=[
+ ["prm","提供 Protected Resource Metadata（RFC 9728）","server 必須實作","client 無從自動找到 AS，只能手動設定。"],
+ ["aud","驗證 token 的 audience（RFC 8707）","server 必須驗","token 可被拿到別的服務重放（confused deputy）。"],
+ ["nopass","不轉傳（passthrough）收到的 token","server 不得接受或轉送其他資源的 token","下游服務會被迫信任不是給它的 token。"],
+ ["res","授權與 token 請求都帶 <code>resource</code>","client 必須，即使 AS 忽略","token 沒有 audience，或 audience 太寬。"],
+ ["iss","記錄預期 issuer 並驗證 <code>iss</code>（RFC 9207）","client 必須","遭 mix-up 攻擊時，授權碼會被送到錯的 AS。"],
+ ["pkce","授權碼流程使用 PKCE","OAuth 2.1 / RFC 9700","授權碼被攔截就能換成 token。"],
+ ["cimd","用 Client ID Metadata Document 當註冊途徑","AS 應支援（DCR 已列為棄用但保留相容）","每個陌生 server 都要人工預先註冊。"],
+ ["qs","token 只放 Authorization header，不放 query string","client 必須","token 會出現在日誌、referer 與歷史紀錄。"],
+ ["scope","scope 不足時回 403 <code>insufficient_scope</code> 並告知需要的 scope","server 建議","client 無法自動升級權限，只能失敗。"],
+ ["refresh","不假設一定有 refresh token，且保密保存","client 必須","沒有 refresh token 時流程就壞；或 refresh token 外洩。"],
+ ["sender","token 做 sender constraint（DPoP / mTLS）","RFC 9700 建議；MCP 頁面沒提 DPoP","token 被偷即可使用。"]
+];
+const on=new Set(["prm","aud","res"]);
+$("#chks").innerHTML=CK.map(c=>`<label class="chk ${on.has(c[0])?'on':''}" data-k="${c[0]}"><input type="checkbox" ${on.has(c[0])?'checked':''}><span>${c[1]}<br><small style="color:var(--muted)">${c[2]}</small></span></label>`).join("");
+$("#chks").onchange=e=>{const l=e.target.closest("[data-k]");if(!l)return;
+  e.target.checked?on.add(l.dataset.k):on.delete(l.dataset.k);l.classList.toggle("on",e.target.checked);s8()};
+function s8(){
+  const n=on.size,t=CK.length,pct=Math.round(n/t*100);
+  $("#p8t").textContent=n+" / "+t;$("#b8").style.width=pct+"%";
+  const r=$("#r8");r.className="result "+(pct>=90?"ok":pct>=55?"mid":"no");
+  r.textContent=pct>=90?"基本規則大致到位":pct>=55?"有幾個缺口需要補":"缺口很多，先補必須項";
+  const miss=CK.filter(c=>!on.has(c[0]));
+  $("#gaps").innerHTML=miss.length?miss.map(c=>`<div style="margin:4px 0">• <b>${c[1].replace(/<[^>]+>/g,"")}</b>：${c[3]}</div>`).join(""):"沒有缺口。";
+}
+s8();
+</script>
+</body>
+</html>

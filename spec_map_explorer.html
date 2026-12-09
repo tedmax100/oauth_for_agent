@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OAuth for Agents：規格地圖互動探索</title>
+<style>
+:root{--bg:#f6f8fb;--surface:#fff;--alt:#f0f4fa;--text:#182230;--muted:#4b5a6e;--border:#d7e0ec;--primary:#1d4ed8;--psoft:#e8f0fe;--accent:#0f766e;--asoft:#e6f6f4;--warn:#b45309;--wsoft:#fef3c7;--shadow:0 6px 20px rgba(24,34,48,.06);--r:14px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.7;font-size:16px}
+.container{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
+header.hero{background:linear-gradient(135deg,#0f172a,#1d4ed8 60%,#0f766e);color:#fff;padding:28px 24px;border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:22px}
+header.hero h1{margin:0 0 8px;font-size:clamp(22px,4vw,32px);line-height:1.3}
+header.hero p{margin:0;max-width:760px;color:rgba(255,255,255,.94)}
+.badge{display:inline-block;background:rgba(255,255,255,.18);font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;margin-bottom:10px}
+section.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px 20px;margin-bottom:22px;box-shadow:var(--shadow)}
+h2{margin:0 0 6px;font-size:21px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+a{color:var(--primary)}
+/* ladder */
+.ladder{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:14px}
+.rung{border:2px solid var(--border);background:var(--alt);border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;font:inherit;color:var(--text);transition:.15s}
+.rung:hover{border-color:var(--primary)}
+.rung .n{display:block;font-size:20px;font-weight:800;color:var(--primary)}
+.rung .t{display:block;font-size:12.5px;line-height:1.35;margin-top:2px}
+.rung.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.rung.on .n{color:#fff}
+.rung.dim{opacity:.35}
+.detail{border:1px solid var(--border);border-radius:12px;padding:16px 18px;background:var(--psoft);border-left:5px solid var(--primary)}
+.detail h3{margin:0 0 4px;font-size:18px}
+.detail .q{font-weight:600;margin:6px 0}
+.detail .flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.step{background:#fff;border:1px solid var(--border);border-radius:8px;padding:3px 10px;font-size:13.5px}
+.arrow{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1px solid var(--border);background:#fff;border-radius:999px;padding:3px 11px;font-size:13px;cursor:pointer;font:inherit;font-size:13px}
+.chip:hover{border-color:var(--primary);color:var(--primary)}
+.meta{font-size:13.5px;color:var(--muted);margin-top:8px}
+.nav2{display:flex;gap:8px;margin-top:12px}
+.btn{border:1px solid var(--border);background:#fff;border-radius:8px;padding:5px 14px;cursor:pointer;font:inherit;font-size:14px}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.controls input{flex:1;min-width:180px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:14px}
+.tab{border:1px solid var(--border);background:var(--alt);border-radius:999px;padding:4px 12px;font-size:13.5px;cursor:pointer;font:inherit;font-size:13.5px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-bottom:12px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.t-rfc{background:#1d4ed8}.t-draft{background:#b45309}.t-openid{background:#7c3aed}.t-other{background:#64748b}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.spec{border:1px solid var(--border);border-left:5px solid #64748b;border-radius:10px;padding:12px 14px;background:#fff;cursor:pointer;transition:.15s}
+.spec:hover{box-shadow:var(--shadow)}
+.spec.rfc{border-left-color:#1d4ed8}.spec.draft{border-left-color:#b45309}.spec.openid{border-left-color:#7c3aed}
+.spec.sel{background:var(--psoft);outline:2px solid var(--primary)}
+.spec.hide{display:none}
+.spec.dim{opacity:.35}
+.spec .id{font-size:12px;font-weight:700;color:var(--muted)}
+.spec .nm{font-weight:700;line-height:1.35;margin:2px 0 4px}
+.spec .ds{font-size:13.5px;color:var(--muted);line-height:1.5}
+.spec .rg{margin-top:8px;display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.pill{font-size:11.5px;font-weight:700;background:var(--alt);border:1px solid var(--border);border-radius:6px;padding:0 6px}
+.pill.hi{background:var(--primary);border-color:var(--primary);color:#fff}
+.spec a.go{font-size:12.5px;margin-left:auto}
+.count{font-size:13px;color:var(--muted);margin-bottom:8px}
+/* matrix */
+.mwrap{overflow-x:auto}
+table.m{border-collapse:collapse;width:100%;font-size:13px;min-width:640px}
+.m th,.m td{padding:4px 6px;border-bottom:1px solid var(--border);text-align:center}
+.m td.nm{text-align:left;white-space:nowrap;font-weight:600}
+.m th{position:sticky;top:0;background:#fff;cursor:pointer}
+.m th:hover{color:var(--primary)}
+.m td.c{width:46px}
+.m td.c.y{background:#bfdbfe}
+.m tr:hover td{background:#f1f5f9}.m tr:hover td.y{background:#93c5fd}
+.m td.c.y.col{background:#60a5fa}
+.m th.col{color:var(--primary);text-decoration:underline}
+.m tr.sep td{background:var(--alt);font-weight:700;text-align:left;color:var(--muted);font-size:12px}
+/* threads */
+.threads{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.th{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--asoft);cursor:pointer}
+.th:hover{border-color:var(--accent)}
+.th.on{outline:2px solid var(--accent)}
+.th b{display:block;margin-bottom:2px}
+.th span{font-size:13.5px;color:var(--muted)}
+.cov{width:100%;border-collapse:collapse;font-size:14px}
+.cov td,.cov th{border-bottom:1px solid var(--border);padding:6px 8px;text-align:left}
+.ok{color:#15803d;font-weight:700}.no{color:#b91c1c;font-weight:700}
+@media(max-width:720px){.ladder{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header class="hero">
+  <span class="badge">資料來源：oauthforagents.dev（2026-08 狀態）</span>
+  <h1>OAuth for Agents：規格地圖</h1>
+  <p>七階梯子、30 多份規格、一張對照矩陣。點任何一階、任何一份規格或任何一條「主線」，其他區塊會跟著亮起，看出它們怎麼串在一起。</p>
+</header>
+
+<section class="card">
+  <h2>① 七階梯子：每一階只多解決一個問題</h2>
+  <p class="sub">點選一階，查看它的問題、流程與用到的規格；點規格晶片會跳到下方詳情。</p>
+  <div class="ladder" id="ladder"></div>
+  <div class="detail" id="detail"></div>
+</section>
+
+<section class="card" id="explorer">
+  <h2>② 規格探索器</h2>
+  <p class="sub">依分組、類型或關鍵字篩選。點卡片可高亮它出現在哪幾階（上方梯子與下方矩陣同步）。</p>
+  <div class="controls"><input id="q" type="search" placeholder="搜尋：DPoP、RFC 9728、delegation、device…"></div>
+  <div class="controls" id="groups"></div>
+  <div class="controls" id="types"></div>
+  <div class="legend">
+    <span><i class="dot t-rfc"></i>已發佈 RFC</span><span><i class="dot t-draft"></i>IETF draft</span>
+    <span><i class="dot t-openid"></i>OpenID</span><span><i class="dot t-other"></i>其他（MCP）</span>
+  </div>
+  <div class="count" id="count"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="card">
+  <h2>③ 關聯矩陣：規格 × 階</h2>
+  <p class="sub">藍格＝該階用到該規格。點欄標題（00–06）高亮整欄；列 hover 看這份規格橫跨哪幾階。出現在多階的就是「主幹」。</p>
+  <div class="mwrap"><table class="m" id="matrix"></table></div>
+</section>
+
+<section class="card">
+  <h2>④ 貫穿全程的主線</h2>
+  <p class="sub">點一條主線，上方規格探索器只留下與它相關的規格。</p>
+  <div class="threads" id="threads"></div>
+</section>
+
+<section class="card">
+  <h2>⑤ 本專案解說頁涵蓋進度</h2>
+  <table class="cov" id="cov"></table>
+</section>
+
+</div>
+
+<script>
+const RUNGS=[
+ {id:0,t:"Agent 以自己身分行動",s:"取代 API key",
+  p:"沒有人在場，agent 就是 client 本身。靜態 API key 洩漏就等於身分被偷。",
+  q:"怎麼證明「我是這個 agent」，而且 token 被偷也不好用？",
+  flow:["client_credentials","private_key_jwt / mTLS / 證明","token 綁定 DPoP","audience 綁 resource"]},
+ {id:1,t:"Agent 代表一個人",s:"加入人",
+  p:"agent 要用某個使用者的資料。需要使用者同意，且 agent 不能冒充使用者。",
+  q:"怎麼讓人授權，又讓稽核看得出「是 agent 代為操作」？",
+  flow:["PKCE + PAR 授權碼","沒瀏覽器→Device / CIBA","refresh token 到期管理","Token Exchange 的 act"]},
+ {id:2,t:"遇到沒註冊過的服務",s:"從 URL 起步",
+  p:"agent 在執行時才碰到從未見過的 API，不可能事先人工註冊 client。",
+  q:"只有一個 URL，怎麼自動找到 AS、註冊自己、又不被騙？",
+  flow:["401 → PRM (9728)","AS Metadata (8414)","CIMD 或 DCR 註冊","issuer 驗證 (9207)"]},
+ {id:3,t:"說清楚要做什麼",s:"更具體",
+  p:"scope 字串太粗，「讀郵件」無法表達「只轉帳 ≤100 給某人」。",
+  q:"怎麼把意圖精確寫進授權，並在被拒時知道怎麼補救？",
+  flow:["authorization_details (RAR)","經 PAR 送出","AS 宣告支援型別","錯誤附補救指引"]},
+ {id:4,t:"沒人盯著卻需要權限",s:"等人類",
+  p:"agent 自己跑到一半，遇到需要更高保證或人類核准的操作。",
+  q:"資源怎麼說「我要更強的證明或人類批准」，並讓人看到真實操作內容？",
+  flow:["資源回 step-up 挑戰","簽署的 transaction challenge","CIBA 推播給人","批准後重試"]},
+ {id:5,t:"工作跨越公司邊界",s:"跨邊界",
+  p:"agent 在 A 公司 IdP 下，要呼叫 B 公司的服務；兩邊不共用信任域。",
+  q:"怎麼把 A 的身分安全換成 B 能接受的授權，且不重新登入？",
+  flow:["向 A 的 AS 做 Token Exchange","取得 ID-JAG 斷言","向 B 的 AS 用 JWT bearer 換 token","B 發出存取 token"]},
+ {id:6,t:"請求在內部扇出",s:"向內追蹤",
+  p:"一個外部請求進來後，在內部微服務間呼叫多層，原始脈絡與使用者身分會消失。",
+  q:"怎麼讓每一跳都帶著不可竄改的呼叫脈絡，並能即時撤銷？",
+  flow:["邊界換成 Transaction Token","每跳驗證並縮小","保留不可變 context","SSF/CAEP 撤銷"]}
+];
+const GROUPS=["身分","降低 token 價值","發現","接觸人類","表達意圖","委派／跨界","結束存取","基本規則"];
+// [id, name, desc, type, group, rungs, url]
+const S=[
+ ["RFC 7523","JWT Profile for Client Auth & Authorization Grants","private_key_jwt 的 client 認證；JWT bearer grant 是 identity chaining 的基礎。","rfc",0,[0,5],"https://www.rfc-editor.org/rfc/rfc7523.html"],
+ ["RFC 8705","Mutual TLS Client Auth & Certificate-Bound Tokens","傳輸層 client 認證，並把 token 綁定到憑證。","rfc",0,[0],"https://oauth.net/2/mtls/"],
+ ["draft-ietf-oauth-attestation-based-client-auth","Attestation-Based Client Authentication","由執行環境替 client 實例背書。","draft",0,[0],"https://datatracker.ietf.org/doc/draft-ietf-oauth-attestation-based-client-auth/"],
+ ["draft-ietf-oauth-spiffe-client-auth","SPIFFE Client Authentication","workload 用 SPIFFE 身分向 AS 認證。","draft",0,[0],"https://datatracker.ietf.org/doc/draft-ietf-oauth-spiffe-client-auth/"],
+ ["RFC 7591","Dynamic Client Registration","執行時註冊 client；現在多半退為備援。","rfc",0,[2],"https://oauth.net/2/dynamic-client-registration/"],
+ ["draft-ietf-oauth-client-id-metadata-document","Client ID Metadata Document (CIMD)","client_id 是 HTTPS URL，自己提供 metadata，免註冊。","draft",0,[2],"https://oauth.net/2/client-id-metadata-document/"],
+
+ ["RFC 9449","DPoP","把 token 綁到 client 持有的金鑰，每次請求附證明。","rfc",1,[0,1],"https://oauth.net/2/dpop/"],
+ ["RFC 8707","Resource Indicators","client 指明 token 要給哪個 API，AS 做 audience 綁定。","rfc",1,[0,2],"https://www.rfc-editor.org/rfc/rfc8707.html"],
+ ["RFC 7636","PKCE","把授權碼綁到發起請求的 client；OAuth 2.1 強制。","rfc",1,[1],"https://oauth.net/2/pkce/"],
+ ["RFC 9126","Pushed Authorization Requests (PAR)","參數直接送 AS，回傳一個參考值。","rfc",1,[1,3],"https://oauth.net/2/pushed-authorization-requests/"],
+ ["RFC 9207","Authorization Server Issuer Identification","授權回應帶 issuer，防 mix-up 攻擊。","rfc",1,[2],"https://www.rfc-editor.org/rfc/rfc9207.html"],
+ ["RFC 9068","JWT Profile for Access Tokens","JWT access token 的標準形狀。","rfc",1,[0,6],"https://oauth.net/2/jwt-access-tokens/"],
+
+ ["RFC 9728","Protected Resource Metadata (PRM)","API 宣告由哪個 AS 保護、有哪些 scope。","rfc",2,[2],"https://www.rfc-editor.org/rfc/rfc9728.html"],
+ ["RFC 8414","Authorization Server Metadata","AS 的 endpoint、grant、認證方式清單。","rfc",2,[2],"https://oauth.net/2/authorization-server-metadata/"],
+
+ ["RFC 8628","Device Authorization Grant","顯示代碼，人在另一台裝置核准，client 輪詢。","rfc",3,[1],"https://oauth.net/2/device-flow/"],
+ ["OpenID CIBA","Client-Initiated Backchannel Authentication","client 指名使用者，AS 推播核准提示，無需重導向。","openid",3,[1,4],"https://openid.net/specs/openid-client-initiated-backchannel-authentication-core-1_0.html"],
+ ["RFC 10027","Cross-Device Flows: BCP","在裝置 B 核准裝置 A 的請求是釣魚形態，需防護。","rfc",3,[1],"https://www.rfc-editor.org/rfc/rfc10027.html"],
+ ["draft-ietf-oauth-first-party-apps","OAuth 2.0 for First-Party Applications","第一方 app 的原生授權 API。","draft",3,[],"https://datatracker.ietf.org/doc/draft-ietf-oauth-first-party-apps/"],
+
+ ["RFC 9396","Rich Authorization Requests (RAR)","用結構化 authorization_details 取代 scope 字串。","rfc",4,[3],"https://oauth.net/2/rich-authorization-requests/"],
+ ["draft-ietf-oauth-rar-metadata-remediation","RAR Metadata and Error Remediation","AS 宣告支援的 details 型別，錯誤給可行動的補救。","draft",4,[3],"https://datatracker.ietf.org/doc/draft-ietf-oauth-rar-metadata-remediation/"],
+ ["RFC 9470","Step Up Authentication Challenge","資源拒絕並說明需要什麼等級的認證。","rfc",4,[4],"https://www.rfc-editor.org/rfc/rfc9470.html"],
+ ["draft-rosomakho-oauth-txn-challenge","Transaction Authorization Challenge","資源針對單一操作簽發挑戰，由人批准（個人投稿）。","draft",4,[4],"https://datatracker.ietf.org/doc/draft-rosomakho-oauth-txn-challenge/"],
+
+ ["RFC 8693","Token Exchange","以一個 token 換另一個；含 act / may_act。","rfc",5,[1,5,6],"https://oauth.net/2/token-exchange/"],
+ ["draft-ietf-oauth-identity-chaining","Identity & Authorization Chaining Across Domains","Token Exchange + JWT bearer，跨信任域（RFC Editor queue）。","draft",5,[5],"https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-chaining/"],
+ ["draft-ietf-oauth-identity-assertion-authz-grant","Identity Assertion JWT Authorization Grant (ID-JAG)","identity chaining 的企業 profile（Cross-App Access）。","draft",5,[5],"https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/"],
+ ["draft-ietf-oauth-transaction-tokens","Transaction Tokens","短效內部 token，帶不可變呼叫脈絡穿過扇出。","draft",5,[6],"https://datatracker.ietf.org/doc/draft-ietf-oauth-transaction-tokens/"],
+
+ ["RFC 7009","Token Revocation","撤銷 token 或其背後的 grant。","rfc",6,[],"https://oauth.net/2/token-revocation/"],
+ ["RFC 7662 / 9701","Token Introspection（+ 簽名回應）","詢問 AS 此 token 是否仍有效。","rfc",6,[],"https://oauth.net/2/token-introspection/"],
+ ["draft-ietf-oauth-refresh-token-expiration","Refresh Token & Authorization Expiration","讓 AS 說明底層授權何時到期。","draft",6,[1,6],"https://datatracker.ietf.org/doc/draft-ietf-oauth-refresh-token-expiration/"],
+ ["OpenID SSF / CAEP / RISC","Shared Signals Framework、CAEP、RISC","近即時通知 session 結束、風險、撤銷。","openid",6,[6],"https://openid.net/specs/openid-sharedsignals-framework-1_0.html"],
+
+ ["OAuth 2.1","OAuth 2.1（draft-ietf-oauth-v2-1）","OAuth 2.0 去掉不安全選項後的整合版。","draft",7,[1],"https://oauth.net/2.1/"],
+ ["RFC 9700","OAuth 2.0 Security BCP","十五年攻擊與緩解的總結。","rfc",7,[],"https://oauth.net/2/oauth-best-practice/"],
+ ["RFC 10017","OAuth 2.0 for Browser-Based Apps","不要把 token 放在瀏覽器。","rfc",7,[],"https://oauth.net/2/browser-based-apps/"],
+ ["draft-klrc-aiagent-auth","AI Agent Authentication and Authorization","從另一端論證同一件事。注意：查到已 expired，由 draft-ietf-wimse-aims 取代。","draft",7,[],"https://datatracker.ietf.org/doc/draft-klrc-aiagent-auth/"],
+ ["MCP Authorization","Model Context Protocol Authorization","MCP 的授權規格，組合 PRM、resource indicators、issuer 驗證、CIMD。","other",7,[2],"https://modelcontextprotocol.io/specification/draft/basic/authorization"]
+];
+const THREADS=[
+ {k:"deleg",t:"委派與 act",d:"誰代表誰：RFC 8693 的 act/may_act 在 01、05、06 一路用到。",m:["RFC 8693","draft-ietf-oauth-identity-chaining","draft-ietf-oauth-identity-assertion-authz-grant","draft-ietf-oauth-transaction-tokens"]},
+ {k:"aud",t:"Audience 綁定",d:"token 只能給指定 API：Resource Indicators + JWT access token，防 confused deputy。",m:["RFC 8707","RFC 9068","RFC 9728","RFC 9207"]},
+ {k:"sender",t:"Sender 綁定",d:"token 被偷也不能用：DPoP 與 mTLS。",m:["RFC 9449","RFC 8705","draft-ietf-oauth-attestation-based-client-auth","draft-ietf-oauth-spiffe-client-auth"]},
+ {k:"human",t:"找到人",d:"從瀏覽器到無瀏覽器到無人在場：Device、CIBA、step-up、transaction challenge。",m:["RFC 8628","OpenID CIBA","RFC 10027","RFC 9470","draft-rosomakho-oauth-txn-challenge"]},
+ {k:"intent",t:"精確意圖",d:"把「要做什麼」寫成結構化資料：RAR + PAR + 補救。",m:["RFC 9396","RFC 9126","draft-ietf-oauth-rar-metadata-remediation"]},
+ {k:"revoke",t:"收回存取",d:"全程都需要，到 06 才明確收尾：撤銷、introspection、到期、即時訊號。",m:["RFC 7009","RFC 7662 / 9701","draft-ietf-oauth-refresh-token-expiration","OpenID SSF / CAEP / RISC"]}
+];
+const COV=[
+ ["00 Agent 自己行動","agent_as_itself_explainer.html",1],
+ ["01 代表一個人","acting_for_a_person_explainer.html",1],
+ ["02 陌生服務","unknown_service_explainer.html",1],
+ ["03 說清楚要做什麼","saying_what_it_will_do_explainer.html",1],
+ ["04 沒人盯著","nobody_is_watching_explainer.html",1],
+ ["05 跨邊界（ID-JAG）","id_jag_explainer.html",1],
+ ["05 跨邊界（identity chaining 本體）","identity_chaining_explainer.html",1],
+ ["06 內部扇出（Transaction Tokens）","transaction_tokens_explainer.html",1],
+ ["Building blocks ②⑦⑧ 組","building_blocks_2_7_8_explainer.html",1]
+];
+
+const $=s=>document.querySelector(s);
+const st={rung:0,sel:null,group:-1,type:"all",q:"",thread:null,col:null};
+const tl={rfc:"RFC",draft:"draft",openid:"OpenID",other:"其他"};
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function specsOfRung(r){return S.filter(x=>x[5].includes(r))}
+
+function renderLadder(){
+  $("#ladder").innerHTML=RUNGS.map(r=>`<button class="rung ${st.rung===r.id?'on':''} ${st.sel&&!st.sel[5].includes(r.id)?'dim':''}" data-r="${r.id}"><span class="n">0${r.id}</span><span class="t">${r.s}</span></button>`).join("");
+  const r=RUNGS[st.rung],list=specsOfRung(r.id);
+  $("#detail").innerHTML=`<h3>0${r.id}｜${r.t}</h3><div>${r.p}</div><div class="q">❓ ${r.q}</div>
+  <div class="flow">${r.flow.map((f,i)=>(i?'<span class="arrow">→</span>':'')+`<span class="step">${f}</span>`).join("")}</div>
+  <div class="chips">${list.map(x=>`<button class="chip" data-s="${esc(x[0])}">${esc(x[0].replace('draft-ietf-oauth-','d: '))}</button>`).join("")}</div>
+  <div class="meta">共 ${list.length} 份規格。</div>
+  <div class="nav2"><button class="btn" data-go="-1">← 上一階</button><button class="btn" data-go="1">下一階 →</button></div>`;
+}
+function matchSpec(x){
+  if(st.group>=0&&x[4]!==st.group)return false;
+  if(st.type!=="all"&&x[3]!==st.type)return false;
+  if(st.thread&&!st.thread.m.includes(x[0]))return false;
+  if(st.q){const h=(x[0]+x[1]+x[2]).toLowerCase();if(!h.includes(st.q))return false}
+  return true;
+}
+function renderGrid(){
+  const vis=S.filter(matchSpec);
+  $("#count").textContent=`顯示 ${vis.length} / ${S.length} 份`+(st.thread?`（主線：${st.thread.t}）`:"");
+  $("#grid").innerHTML=vis.map(x=>`<div class="spec ${x[3]} ${st.sel===x?'sel':''}" data-s="${esc(x[0])}" id="sp-${S.indexOf(x)}">
+   <div class="id">${esc(x[0])} · ${tl[x[3]]}</div><div class="nm">${esc(x[1])}</div><div class="ds">${esc(x[2])}</div>
+   <div class="rg">${x[5].length?x[5].map(n=>`<span class="pill ${n===st.rung?'hi':''}">0${n}</span>`).join(""):'<span class="pill">橫向</span>'}<a class="go" href="${x[6]}" target="_blank" rel="noopener" onclick="event.stopPropagation()">原文 ↗</a></div></div>`).join("");
+}
+function renderGroups(){
+  $("#groups").innerHTML=`<button class="tab ${st.group<0?'on':''}" data-g="-1">全部分組</button>`+GROUPS.map((g,i)=>`<button class="tab ${st.group===i?'on':''}" data-g="${i}">${i+1}. ${g}</button>`).join("");
+  $("#types").innerHTML=["all","rfc","draft","openid","other"].map(t=>`<button class="tab ${st.type===t?'on':''}" data-t="${t}">${t==="all"?"所有類型":tl[t]}</button>`).join("");
+}
+function renderMatrix(){
+  let h=`<tr><th style="text-align:left">規格</th>${RUNGS.map(r=>`<th data-c="${r.id}" class="${st.col===r.id?'col':''}">0${r.id}</th>`).join("")}</tr>`;
+  GROUPS.forEach((g,gi)=>{
+    h+=`<tr class="sep"><td colspan="8">${gi+1}. ${g}</td></tr>`;
+    S.filter(x=>x[4]===gi).forEach(x=>{
+      h+=`<tr><td class="nm" data-s="${esc(x[0])}" style="cursor:pointer">${esc(x[0].replace('draft-ietf-oauth-','d: '))}</td>`+RUNGS.map(r=>`<td class="c ${x[5].includes(r.id)?'y':''} ${st.col===r.id?'col':''}"></td>`).join("")+"</tr>";
+    });
+  });
+  $("#matrix").innerHTML=h;
+}
+function renderThreads(){
+  $("#threads").innerHTML=THREADS.map(t=>`<div class="th ${st.thread===t?'on':''}" data-th="${t.k}"><b>${t.t}</b><span>${t.d}</span></div>`).join("");
+}
+function renderCov(){
+  $("#cov").innerHTML="<tr><th>主題</th><th>狀態</th></tr>"+COV.map(c=>`<tr><td>${c[0]}</td><td>${c[2]?`<span class="ok">✓ 已有</span> <a href="${c[1]}">${c[1]}</a>`:'<span class="no">✗ 尚未製作</span>'}</td></tr>`).join("");
+}
+function all(){renderLadder();renderGroups();renderGrid();renderMatrix();renderThreads()}
+function select(id){
+  const x=S.find(s=>s[0]===id);st.sel=st.sel===x?null:x;
+  if(st.sel&&st.sel[5].length&&!st.sel[5].includes(st.rung))st.rung=st.sel[5][0];
+  st.group=-1;st.type="all";st.q="";st.thread=null;$("#q").value="";all();
+  const i=S.indexOf(st.sel);if(st.sel)document.getElementById("sp-"+i)?.scrollIntoView({behavior:"smooth",block:"center"});
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-r],[data-go],[data-s],[data-g],[data-t],[data-th],[data-c]");if(!t)return;
+  const d=t.dataset;
+  if(d.r!==undefined){st.rung=+d.r;st.sel=null;all()}
+  else if(d.go){st.rung=(st.rung+ +d.go+7)%7;st.sel=null;all()}
+  else if(d.s!==undefined)select(d.s);
+  else if(d.g!==undefined){st.group=+d.g;st.thread=null;renderGroups();renderGrid()}
+  else if(d.t!==undefined){st.type=d.t;renderGroups();renderGrid()}
+  else if(d.th){st.thread=st.thread&&st.thread.k===d.th?null:THREADS.find(x=>x.k===d.th);st.group=-1;st.type="all";all();$("#explorer").scrollIntoView({behavior:"smooth"})}
+  else if(d.c!==undefined){st.col=st.col===+d.c?null:+d.c;if(st.col!==null){st.rung=st.col;st.sel=null}all()}
+});
+$("#q").addEventListener("input",e=>{st.q=e.target.value.trim().toLowerCase();renderGrid()});
+all();renderCov();
+</script>
+</body>
+</html>

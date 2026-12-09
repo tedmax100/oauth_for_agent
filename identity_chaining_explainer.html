@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scenario 05：跨公司邊界與 Identity Chaining</title>
+<style>
+:root{--bg:#f6f8fb;--surface:#fff;--alt:#f0f4fa;--text:#182230;--muted:#4b5a6e;--border:#d7e0ec;--primary:#1d4ed8;--psoft:#e8f0fe;--accent:#0f766e;--asoft:#e6f6f4;--warn:#b45309;--wsoft:#fef3c7;--danger:#b91c1c;--dsoft:#fee2e2;--ok:#15803d;--oksoft:#dcfce7;--shadow:0 6px 20px rgba(24,34,48,.06);--r:14px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.75;font-size:16px}
+.container{max-width:980px;margin:0 auto;padding:20px 16px 56px}
+header.hero{background:linear-gradient(135deg,#0f172a,#1d4ed8 60%,#0f766e);color:#fff;padding:28px 24px;border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:24px}
+.badge{display:inline-block;background:rgba(255,255,255,.18);font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;margin-bottom:10px}
+header.hero h1{margin:0 0 10px;font-size:clamp(21px,3.8vw,31px);line-height:1.3}
+header.hero p{margin:0;max-width:760px;color:rgba(255,255,255,.94)}
+section.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px 20px;margin-bottom:22px;box-shadow:var(--shadow)}
+h2{margin:0 0 14px;font-size:21px;line-height:1.35}
+h3{margin:0 0 8px;font-size:17px}
+p{margin:0 0 10px}p:last-child{margin:0}
+code{background:var(--alt);padding:1px 6px;border-radius:5px;font-size:.9em}
+pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13px;line-height:1.55;margin:8px 0}
+pre code{background:none;padding:0;color:inherit}
+.lead{background:var(--psoft);border-left:4px solid var(--primary);padding:14px 16px;border-radius:8px;margin-bottom:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.box{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--alt)}
+.box.bad{background:#fff7f7;border-color:#f3c5c5}.box.good{background:#f2fbf8;border-color:#b7e4d8}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;margin-bottom:6px}
+.bad .tag{background:var(--dsoft);color:var(--danger)}.good .tag{background:var(--asoft);color:var(--accent)}
+.note{background:var(--wsoft);border-left:4px solid var(--warn);padding:12px 14px;border-radius:8px;margin-top:12px;font-size:15px}
+/* domain diagram */
+.dom{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px}
+.domain{border:2px dashed var(--border);border-radius:14px;padding:10px;background:#fbfcfe}
+.domain h4{margin:0 0 8px;font-size:14px;color:var(--muted)}
+.nodes{display:grid;gap:8px}
+.node{border:2px solid var(--border);border-radius:10px;padding:8px 10px;background:var(--alt);font-size:14px;font-weight:600;transition:.2s}
+.node small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.node.on{border-color:var(--primary);background:var(--psoft)}
+.client{border:2px solid var(--border);border-radius:10px;padding:8px;text-align:center;font-weight:600;font-size:14px;background:var(--alt);margin-bottom:12px;transition:.2s}
+.client.on{border-color:var(--primary);background:var(--psoft)}
+.stepbar{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.sb{width:34px;height:34px;border-radius:50%;border:2px solid var(--border);background:#fff;font:inherit;font-weight:700;cursor:pointer}
+.sb.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.sb.done{border-color:var(--primary);color:var(--primary)}
+.panel{border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:#fff}
+.panel .dir{font-weight:700;color:var(--primary);margin-bottom:4px}
+.btn{border:1px solid var(--border);background:#fff;border-radius:8px;padding:6px 14px;cursor:pointer;font:inherit;font-size:14px}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sim{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ctl label{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:15px;cursor:pointer}
+.ctl input{margin-top:6px}
+.result{border-radius:12px;padding:14px 16px;font-weight:600}
+.result.ok{background:var(--oksoft);color:var(--ok)}.result.no{background:var(--dsoft);color:var(--danger)}.result.mid{background:var(--wsoft);color:var(--warn)}
+.screen{border:1px dashed var(--border);border-radius:10px;padding:10px 12px;background:var(--alt);font-size:14px;margin-top:10px}
+.screen b{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+details{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
+summary{cursor:pointer;font-weight:700}
+details[open]{background:var(--psoft)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td,th{border-bottom:1px solid var(--border);padding:8px;text-align:left;vertical-align:top}
+th{background:var(--alt)}
+.foot{text-align:center;color:var(--muted);font-size:14px;margin-top:10px}
+@media(max-width:760px){.grid3,.grid2,.sim,.dom{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header class="hero">
+  <span class="badge">Scenario 05 · 加入「信任邊界」</span>
+  <h1>工作跨越公司邊界：Identity Chaining</h1>
+  <p>CRM 裡的 agent 需要客戶文件庫裡的合約。IdP 認得使用者，文件庫卻沒聽過這家 CRM 廠商。Identity chaining 的答案是：兩次交換，每個網域只信任自己簽的 token。</p>
+</header>
+
+<section class="card">
+  <h2>1. 為什麼這題變急了</h2>
+  <p>跨網域存取不是新問題，但 agent 讓它的量和主動性都變大了。舊做法是把系統 B 的 API key 貼進系統 A，資料所有者完全看不見。網站點出兩個常見的錯誤捷徑：</p>
+  <div class="grid2">
+    <div class="box bad"><span class="tag">錯 1</span><h3>IdP 替所有東西簽 token</h3><p>資源伺服器得信任外部簽發者。</p></div>
+    <div class="box bad"><span class="tag">錯 2</span><h3>直接送 ID token 過去</h3><p>ID token 不是給那個 API 的，audience 綁定被破壞。</p></div>
+  </div>
+  <div class="lead" style="margin-top:14px"><b>判斷訊號：</b>資源伺服器若接受「為別人簽的憑證」，audience 檢查就變成可選的。而這個檢查，正是防止「為 A app 簽的 token 被拿去 B app 重放」的唯一防線。</div>
+</section>
+
+<section class="card">
+  <h2>2. 機制：兩次交換，每個網域保有自己的 token</h2>
+  <p>Identity chaining 把兩個既有規格接起來：<b>RFC 8693 Token Exchange</b>（2020）加上 <b>RFC 7523 JWT bearer grant</b>（2015）。新的部分只是一份 profile，規範 token 型別、claims 與驗證規則。</p>
+  <div class="grid2">
+    <div class="box good"><span class="tag">第一跳</span><h3>在 A 網域的 AS</h3><p>用 Token Exchange 把手上的 subject token 換成一個「給 B 的 AS」的 <b>JWT authorization grant</b>。它是授權憑證，不是 access token。</p></div>
+    <div class="box good"><span class="tag">第二跳</span><h3>在 B 網域的 AS</h3><p>用 JWT bearer grant 出示它。B 驗證簽名、audience 與自己的政策，簽發 <b>B 自己的</b> access token。</p></div>
+  </div>
+  <p style="margin-top:12px">同一個協定可在每一道信任邊界重複，所以也能串過多個網域。</p>
+</section>
+
+<section class="card">
+  <h2>3. 逐步走一遍（草案 Section 2.1 的六步）</h2>
+  <p>前提：A 網域的 client 手上有 A 的 AS 接受的 token；它能發現 B 的 AS；A、B 之間已有信任關係。</p>
+  <div class="dom">
+    <div class="domain"><h4>信任網域 A（例：客戶公司）</h4><div class="nodes">
+      <div class="node" id="nA">授權伺服器 A<small>IdP，持有政策與金鑰</small></div></div></div>
+    <div class="domain"><h4>信任網域 B（例：文件庫）</h4><div class="nodes">
+      <div class="node" id="nB">授權伺服器 B<small>只信任 A 的金鑰</small></div>
+      <div class="node" id="nR">資源（API）<small>只驗 B 自己簽的 token</small></div></div></div>
+  </div>
+  <div class="client" id="cl">Client / Agent</div>
+  <div class="stepbar" id="stepbar"></div>
+  <div class="panel" id="panel"></div>
+  <div class="row"><button class="btn" id="prev">← 上一步</button><button class="btn" id="next">下一步 →</button></div>
+</section>
+
+<section class="card">
+  <h2>4. 兩個請求的實際樣子</h2>
+  <h3>第一跳：向 A 的 AS 做 Token Exchange（草案範例）</h3>
+<pre><code>POST https://as.a.example/auth/token
+grant_type=urn:ietf:params:oauth:grant-type:token-exchange
+&amp;resource=https://as.b.example/auth
+&amp;subject_token=...
+&amp;subject_token_type=urn:ietf:params:oauth:token-type:access_token
+
+200 OK
+{ "access_token": "(JWT)", "token_type": "N_A",
+  "issued_token_type": "urn:ietf:params:oauth:token-type:jwt",
+  "expires_in": 60 }</code></pre>
+  <p><code>resource</code> 或 <code>audience</code> 必須二選一，用來指出「B 網域的 AS」。<code>scope</code> 可用來限制進入 grant 的範圍。</p>
+  <h3>第二跳：向 B 的 AS 出示 grant</h3>
+<pre><code>POST https://as.b.example/auth/token
+grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer
+&amp;assertion=(A 簽發的 grant)
+
+200 OK
+{ "access_token": "...", "token_type": "Bearer", "expires_in": 60 }</code></pre>
+  <p>B 依 RFC 7523 驗證：<code>aud</code> 必須指向 B 的 AS（以 token endpoint 或 issuer 識別皆可）、必須能識別 subject，政策也可以直接拒絕，例如與 A 沒有信任關係。</p>
+  <div class="note"><b>與網站範例的差異（兩者都是我讀到的原文，請自行判斷）：</b><br>
+  • 網站的第一跳送 <code>resource=https://api.vault.example/</code>（儲存 API），並要求 <code>requested_token_type=...:id-jag</code>；草案 -17 的 <code>resource</code> 是 <b>B 的 AS</b>，回應型別是 <code>...:token-type:jwt</code>。<br>
+  • 網站的 grant 含 <code>act</code>（actor）與 <code>client_id</code>，第二跳回 <code>DPoP</code> token；草案範例是 <code>Bearer</code>，我在讀到的草案文字中沒找到 <code>act</code>。<br>
+  網站範例其實更接近 <b>ID-JAG profile</b>（見本專案的 id_jag_explainer.html）。可理解為：identity chaining 是通用骨架，ID-JAG 是企業用的具體 profile。</div>
+</section>
+
+<section class="card">
+  <h2>5. 互動模擬：選做法、選攻擊</h2>
+  <div class="sim">
+    <div class="ctl">
+      <div class="row" style="margin:0 0 6px">
+        <button class="btn on" data-m="key">貼 API key</button>
+        <button class="btn" data-m="idt">送 ID token</button>
+        <button class="btn" data-m="chain">Identity chaining</button>
+      </div>
+      <label><input type="checkbox" id="a1"> 攻擊：把拿到的憑證拿去打<b>另一個</b>服務（audience 重放）</label>
+      <label><input type="checkbox" id="a2"> 攻擊：把 scope 從唯讀改成寫入</label>
+      <label><input type="checkbox" id="a3"> 攻擊：別的 client 偷到 subject token，想去換 grant</label>
+      <label><input type="checkbox" id="a4"> 攻擊：grant 被截走並重複出示</label>
+      <label><input type="checkbox" id="a5"> 事件：管理員在 IdP 停用這家廠商</label>
+    </div>
+    <div>
+      <div class="result" id="res"></div>
+      <div class="screen"><b>資料所有者看到什麼</b><span id="vis"></span></div>
+      <div class="screen"><b>為什麼</b><span id="why"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>6. 草案的安全考量（Section 5）</h2>
+  <details><summary>5.1 / 5.2：client 認證與 sender constraining</summary><p>遵循 RFC 9700 的建議。草案承認 bearer token 仍是主流，但鼓勵綁定（如 DPoP）。網站範例的最終 token 是 DPoP。</p></details>
+  <details><summary>5.3：subject token 的授權使用</summary><p>A 的 AS 簽 grant 前，應認證 client，並確認它有資格出示這個 subject token。這能限制「別人偷到 token 再橫向移動」。對 public client 效果較低。</p></details>
+  <details><summary>5.4：不發 refresh token</summary><p>B 的 AS <b>SHOULD NOT</b> 在這條流程發 refresh token。需要時，client 重送 grant（若允許重用）或向 A 要新 grant。</p></details>
+  <details><summary>5.5：grant 重放</summary><p>Grant 本身是 bearer。緩解方式：極短效（範例 60 秒）、單次使用，以及在 B 做 client 認證。</p></details>
+  <details><summary>Claims transcription（2.5）：映射與最小化</summary><p>A 簽 grant 時可以映射 subject 識別碼、移除多餘 claims（資料最小化），並降權（例如拿掉 write/admin）。A 需確認請求的 scope 不高於 subject token 原有的。具體如何表示，草案不規定。</p></details>
+  <details><summary>隱私（Section 6）</summary><p>Token 內放太多使用者資料會造成隱私問題。只放必要的最小集合，且兩個網域的隱私政策應互相對齊。</p></details>
+</section>
+
+<section class="card">
+  <h2>7. 草案現況與資料可信度</h2>
+  <table>
+    <tr><th>項目</th><th>內容</th></tr>
+    <tr><td>名稱</td><td>OAuth Identity and Authorization Chaining Across Domains（draft-ietf-oauth-identity-chaining-17）</td></tr>
+    <tr><td>狀態</td><td>IETF OAuth WG；已送交 IESG，現於 RFC Ed Queue，RFC Editor 狀態為 Final Approval Pending（datatracker 於 2026-12-03 更新）</td></tr>
+    <tr><td>預期</td><td>Standards Track（Proposed Standard）</td></tr>
+    <tr><td>作者</td><td>Schwenkschuster、Kasselman（Defakto）、Burgin（MITRE）、Jenkins（NSA-CCSS）、Campbell（Ping）、Parecki（Okta）</td></tr>
+    <tr><td>未讀到的部分</td><td>附錄 B（Resource Server / Authorization Server 當 client、Delegated Key Binding）與 RFC 7523 全文；我沒有確認草案是否定義 <code>act</code> 或 id-jag URN，後者可能在 ID-JAG 草案。</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>8. 這一階帶來什麼，以及接下來</h2>
+  <div class="grid2">
+    <div class="box good"><span class="tag">收穫</span><p><b>一處授權</b>：管理員在 IdP 允許 CRM 一次。<br><b>一處撤銷</b>：在 IdP 停用廠商。<br><b>一處稽核</b>：IdP 日誌。<br><b>資源不需新信任</b>：仍只驗自己簽的 token。</p></div>
+    <div class="box good"><span class="tag">銜接</span><p><b>04 → 05：</b>核准人與資源可能在不同網域，chaining 讓身分能跨過去。<br><b>05 → 06：</b>邊界之內，請求還會再扇出，需要 Transaction Tokens 把脈絡一路帶下去。</p></div>
+  </div>
+  <p class="foot">資料來源：oauthforagents.dev Scenario 05、draft-ietf-oauth-identity-chaining-17（datatracker 與 ietf.org 文字版；後半部分為摘要資料，細節請以原文為準）。</p>
+</section>
+
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const STEPS=[
+ {on:["cl"],t:"1. Client 發現 B 的 AS",d:"可透過 RFC 9728 的 authorization_servers 屬性、靜態對應或其他方式找到 B 的 AS。",c:"GET /.well-known/oauth-protected-resource  →  authorization_servers: [\"https://as.b.example\"]"},
+ {on:["cl","nA"],t:"2. Client → A 的 AS：Token Exchange",d:"出示手上的 token（subject_token），指明目標是 B 的 AS，要求換成一個 grant。",c:"grant_type=...:token-exchange\nresource=https://as.b.example/auth\nsubject_token=..."},
+ {on:["nA","cl"],t:"3. A 的 AS 回傳 JWT authorization grant",d:"A 套用自己的政策，可增減或改 claims（例如降權、最小化）。grant 的 aud 必須是 B 的 AS。B 信任 A 的方式通常是取得 A 的公鑰，或讀 A 的 jwks_uri。",c:"issued_token_type=urn:ietf:params:oauth:token-type:jwt\nexpires_in=60"},
+ {on:["cl","nB"],t:"4. Client → B 的 AS：JWT bearer grant",d:"以 RFC 7523 的 assertion 方式出示 grant。",c:"grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer\nassertion=<grant>"},
+ {on:["nB"],t:"5. B 的 AS 驗證並簽發自己的 access token",d:"驗 A 的簽名與權威、確認 aud 是自己、識別 subject，再套 B 自己的政策。可能依政策直接拒絕。",c:"200 OK  { \"access_token\": \"(B 自己簽的)\", \"expires_in\": 60 }"},
+ {on:["cl","nR"],t:"6. Client 用 B 的 token 存取 B 的資源",d:"資源只驗 B 自己簽的 token，完全不需要認識 A。",c:"GET /documents/contract-42\nAuthorization: Bearer <B 的 token>"}
+];
+let cur=0;
+function stepper(){
+  const s=STEPS[cur];
+  ["cl","nA","nB","nR"].forEach(id=>{const e=document.getElementById(id);e.classList.toggle("on",s.on.includes(id))});
+  $("#stepbar").innerHTML=STEPS.map((_,i)=>`<button class="sb ${i===cur?'on':i<cur?'done':''}" data-i="${i}">${i+1}</button>`).join("");
+  $("#panel").innerHTML=`<div class="dir"></div><p></p><pre><code></code></pre>`;
+  $("#panel .dir").textContent=s.t;$("#panel p").textContent=s.d;$("#panel code").textContent=s.c;
+}
+$("#stepbar").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){cur=+b.dataset.i;stepper()}});
+$("#prev").onclick=()=>{cur=Math.max(0,cur-1);stepper()};
+$("#next").onclick=()=>{cur=Math.min(STEPS.length-1,cur+1);stepper()};
+stepper();
+
+let mode="key";
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{
+  mode=b.dataset.m;document.querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x===b));sim();
+});
+["a1","a2","a3","a4","a5"].forEach(id=>document.getElementById(id).onchange=sim);
+function sim(){
+  const a=[1,2,3,4,5].map(i=>$("#a"+i).checked);
+  const [aud,scope,stolen,replay,revoke]=a;
+  let cls,res,vis,why;
+  if(mode==="key"){
+    vis="沒有人：API key 貼在系統 A 裡，資料所有者看不到誰在用。";
+    if(revoke){cls="no";res="撤銷無效：停用廠商也收不回 key";why="key 在別處，IdP 不是政策點。要逐一找出並換掉每份 key。";}
+    else if(aud||scope||stolen||replay){cls="no";res="攻擊成功";why="API key 是長效 bearer，沒有 audience、沒有 scope 限制、沒有一次性。誰拿到誰就能用。";}
+    else{cls="mid";res="能用，但無法治理";why="沒有單一的授權、撤銷或稽核位置。";}
+  }else if(mode==="idt"){
+    vis="IdP 日誌看得到簽發，但資源端看到的是「給別人的」憑證。";
+    if(aud){cls="no";res="重放成功：audience 檢查已變成可選";why="ID token 不是給那個 API 的。資源若接受它，就等於任何拿到 token 的 app 都能到處重放。";}
+    else if(revoke){cls="mid";res="部分有效：新簽發會停，已發出的仍活著";why="ID token 的壽命通常不短，也沒有為此資源收斂。";}
+    else if(scope||stolen||replay){cls="mid";res="缺少可依賴的限制";why="ID token 沒有為這個目標資源縮小範圍；也沒有把 grant 綁定到某個 AS 的機制。";}
+    else{cls="mid";res="這次碰巧能用，但破壞了 audience 綁定";why="設計上就把身分憑證當存取憑證使用。";}
+  }else{
+    vis="A 的 IdP 日誌（簽 grant）+ B 的 AS 日誌（簽自己的 token）。";
+    if(aud){cls="ok";res="被擋下：grant 的 aud 只指向 B 的 AS";why="grant 不是 access token，只能給指定的 AS 換；B 簽的 access token 又只對 B 的資源有效。";}
+    else if(scope){cls="ok";res="被擋下：scope 在 A 就被限制";why="A 簽 grant 時確認請求的 scope 不高於 subject token；B 也依自己政策決定。改寫簽名內容會讓簽名驗證失敗。";}
+    else if(stolen){cls="mid";res="部分緩解：取決於 A 是否檢查 client";why="草案 5.3 建議 A 在簽 grant 前認證 client 並確認它有資格出示該 subject token；對 public client 效果較差。";}
+    else if(replay){cls="mid";res="部分緩解：靠短效、單次使用與 B 的 client 認證";why="grant 本身是 bearer（草案 5.5）。範例有效期只有 60 秒。";}
+    else if(revoke){cls="ok";res="收得回：在 IdP 停用即不再簽新 grant";why="IdP 是政策點。已簽出的 grant 與 token 因極短效很快失效（網站另指 B 不發 refresh token 是建議，見 5.4）。";}
+    else{cls="ok";res="合規放行";why="兩次交換，每個網域都用自己的 token 與自己的規則；actor 資訊可否一路保留，取決於 profile（網站範例以 act 保留）。";}
+  }
+  const r=$("#res");r.className="result "+cls;r.textContent=res;$("#vis").textContent=vis;$("#why").textContent=why;
+}
+sim();
+</script>
+</body>
+</html>
