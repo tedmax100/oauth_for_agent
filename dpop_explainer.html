@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DPoP 互動實驗室：讓偷來的 token 變成廢紙</title>
+<style>
+:root{--bg:#f6f8fb;--surface:#fff;--alt:#f0f4fa;--text:#182230;--muted:#4b5a6e;--border:#d7e0ec;--primary:#1d4ed8;--psoft:#e8f0fe;--accent:#0f766e;--asoft:#e6f6f4;--warn:#b45309;--wsoft:#fef3c7;--danger:#b91c1c;--dsoft:#fee2e2;--ok:#15803d;--oksoft:#dcfce7;--shadow:0 6px 20px rgba(24,34,48,.06);--r:14px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.75;font-size:16px}
+.container{max-width:1000px;margin:0 auto;padding:20px 16px 56px}
+header.hero{background:linear-gradient(135deg,#0f172a,#1d4ed8 60%,#0f766e);color:#fff;padding:28px 24px;border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:24px}
+.badge{display:inline-block;background:rgba(255,255,255,.18);font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;margin-bottom:10px}
+header.hero h1{margin:0 0 10px;font-size:clamp(21px,3.8vw,31px);line-height:1.3}
+header.hero p{margin:0;max-width:780px;color:rgba(255,255,255,.94)}
+section.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px 20px;margin-bottom:22px;box-shadow:var(--shadow)}
+h2{margin:0 0 12px;font-size:21px;line-height:1.35}h3{margin:0 0 6px;font-size:17px}
+p{margin:0 0 10px}p:last-child{margin:0}
+code{background:var(--alt);padding:1px 6px;border-radius:5px;font-size:.9em}
+pre{background:#0f172a;color:#e2e8f0;padding:10px 12px;border-radius:10px;overflow-x:auto;font-size:12.5px;line-height:1.5;margin:8px 0;white-space:pre-wrap;word-break:break-all}
+pre code{background:none;padding:0;color:inherit}
+.lead{background:var(--psoft);border-left:4px solid var(--primary);padding:14px 16px;border-radius:8px;margin-bottom:14px}
+.note{background:var(--wsoft);border-left:4px solid var(--warn);padding:12px 14px;border-radius:8px;margin-top:12px;font-size:15px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.box{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--alt)}
+.box.good{background:#f2fbf8;border-color:#b7e4d8}.box.bad{background:#fff7f7;border-color:#f3c5c5}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;margin-bottom:6px;background:var(--asoft);color:var(--accent)}
+.bad .tag{background:var(--dsoft);color:var(--danger)}
+.big{font-size:30px;line-height:1.2}
+.btn{border:1px solid var(--border);background:#fff;border-radius:8px;padding:6px 14px;cursor:pointer;font:inherit;font-size:14px}
+.btn:hover:not(:disabled){border-color:var(--primary);color:var(--primary)}
+.btn.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn.main{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:700}
+.btn.atk{border-color:#f3c5c5;color:var(--danger);background:#fff7f7}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--border);border-radius:8px;background:#fff}
+.result{border-radius:12px;padding:12px 14px;font-weight:600;margin:8px 0}
+.result.ok{background:var(--oksoft);color:var(--ok)}.result.no{background:var(--dsoft);color:var(--danger)}.result.mid{background:var(--wsoft);color:var(--warn)}
+.screen{border:1px dashed var(--border);border-radius:10px;padding:10px 12px;background:var(--alt);font-size:14px;margin-top:8px}
+.screen b{display:block;font-size:12px;color:var(--muted)}
+.lab{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.col{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:#fff}
+.col h3{display:flex;align-items:center;gap:8px}
+.stepn{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;font-size:14px;align-items:center;justify-content:center;flex:none}
+.stepn.off{background:#94a3b8}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:14px}
+.checks li:last-child{border:0}
+.checks .m{width:22px;flex:none;font-weight:800}
+.checks .pass .m{color:var(--ok)}.checks .fail .m{color:var(--danger)}.checks .skip .m{color:#94a3b8}
+.checks small{display:block;color:var(--muted)}
+.log{max-height:220px;overflow:auto;font-size:13px;border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:var(--alt)}
+.log div{padding:3px 0;border-bottom:1px dashed var(--border)}
+.log .ok{color:var(--ok)}.log .no{color:var(--danger)}.log .mid{color:var(--warn)}
+.kv{font-size:13px;color:var(--muted)}
+details{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
+summary{cursor:pointer;font-weight:700}details[open]{background:var(--psoft)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td,th{border-bottom:1px solid var(--border);padding:8px;text-align:left;vertical-align:top}th{background:var(--alt)}
+.q{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.q .opts{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.q .fb{margin-top:6px;font-size:14.5px}
+.foot{text-align:center;color:var(--muted);font-size:14px;margin-top:10px}
+@media(max-width:800px){.grid2,.grid3,.lab{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header class="hero">
+  <span class="badge">RFC 9449 · 第一次讀者友善版</span>
+  <h1>DPoP 互動實驗室：讓偷來的 token 變成廢紙</h1>
+  <p>先用一個比喻搞懂它在做什麼，然後在瀏覽器裡<b>真的</b>產生金鑰、簽出 DPoP proof、讓「伺服器」逐項檢查，最後親手扮演攻擊者，看每一種偷法為什麼失敗（或成功）。</p>
+</header>
+
+<section class="card">
+  <h2>1. 先用比喻：現金 vs 支票</h2>
+  <div class="grid2">
+    <div class="box bad"><span class="tag">一般 Bearer token ＝ 現金</span><p>誰拿著就能花。小偷撿到，和你本人沒有任何差別。Bearer 的意思就是「持有者」。</p></div>
+    <div class="box good"><span class="tag">DPoP ＝ 每次現場簽名的支票</span><p>token 是「只能由某個簽名者兌現」的支票。每一次花用，都要用<b>只有你有的私鑰</b>，針對<b>這一次的收款人與動作</b>現場簽一次。</p></div>
+  </div>
+  <div class="lead" style="margin-top:14px">DPoP 全名 Demonstrating Proof of Possession：「<b>證明你持有那把金鑰</b>」。重點不是隱藏 token，而是讓 token 離開那把金鑰就沒用。</div>
+  <h3>快速對照：小偷偷到 token 之後</h3>
+  <div class="row"><button class="btn on" data-m="bearer">Bearer（現金）</button><button class="btn" data-m="dpop">DPoP（支票）</button></div>
+  <div class="result" id="r1"></div>
+</section>
+
+<section class="card">
+  <h2>2. 三個零件</h2>
+  <div class="grid3">
+    <div class="box"><div class="big">🔑</div><h3>① 金鑰對</h3><p>client 自己產生。<b>私鑰</b>永遠不離開 client；<b>公鑰</b>可以公開。</p></div>
+    <div class="box"><div class="big">🎫</div><h3>② 綁定的 token</h3><p>AS 發 token 時，把公鑰的指紋記進去：<code>cnf.jkt</code>。token 從此「認這把鑰匙」。<code>token_type</code> 變成 <code>DPoP</code>。</p></div>
+    <div class="box"><div class="big">✍️</div><h3>③ Proof（每次新簽）</h3><p>一個小小的 JWT，內容是「我現在要對<b>這個 URL</b>做<b>這個動作</b>」，並用私鑰簽名。</p></div>
+  </div>
+  <p style="margin-top:12px">資源伺服器的邏輯：<b>token 說它只認指紋 X</b>；請求附的 proof 是用「指紋 X 的那把鑰匙」簽的、而且內容跟這次請求完全吻合 → 才放行。</p>
+</section>
+
+<section class="card">
+  <h2>3. 實驗室（真的在你的瀏覽器裡做加密）</h2>
+  <div id="nocrypto" class="note" style="display:none">這個瀏覽器環境沒有 WebCrypto（<code>crypto.subtle</code>），實驗室無法運作。請用 https 或 localhost、或新版 Chrome / Firefox 開啟本檔案。</div>
+  <p class="kv">所有金鑰都只在這個分頁的記憶體裡，用 ECDSA P-256（ES256）。伺服器是頁面內的 JavaScript 模擬；token 以「伺服器端記錄」呈現，而不是真的簽 JWT。</p>
+
+  <div class="lab">
+    <div>
+      <div class="col">
+        <h3><span class="stepn" id="n1">1</span>產生你的金鑰（Agent 端）</h3>
+        <div class="row"><button class="btn main" id="genKey">產生金鑰對</button></div>
+        <div class="kv" id="keyInfo">尚未產生</div>
+      </div>
+      <div class="col" style="margin-top:10px">
+        <h3><span class="stepn off" id="n2">2</span>向 AS 要綁定 token</h3>
+        <div class="row"><button class="btn main" id="getTok" disabled>送出請求（附 proof）</button></div>
+        <div class="kv" id="tokInfo">需要先完成步驟 1</div>
+      </div>
+      <div class="col" style="margin-top:10px">
+        <h3><span class="stepn off" id="n3">3</span>呼叫 API（合法的你）</h3>
+        <div class="row">
+          <select id="meth"><option>GET</option><option>POST</option><option>DELETE</option></select>
+          <select id="url"><option value="https://tickets.example.com/tickets">tickets.example.com/tickets</option><option value="https://billing.example.com/invoices">billing.example.com/invoices</option></select>
+        </div>
+        <div class="row"><button class="btn main" id="send" disabled>簽名並送出</button></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="col">
+        <h3>伺服器設定</h3>
+        <div class="row"><label><input type="checkbox" id="optNonce"> 要求 server nonce</label></div>
+        <div class="row"><label><input type="checkbox" id="optJti" checked> 檢查 jti 是否重複</label></div>
+        <div class="kv">資源伺服器目前的 server nonce：<code id="nonceNow">（未啟用）</code></div>
+      </div>
+      <div class="col" style="margin-top:10px">
+        <h3>伺服器的逐項檢查</h3>
+        <div class="result mid" id="verdict">尚未收到請求</div>
+        <ul class="checks" id="checks"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:14px">
+    <div class="screen"><b>剛送出的 DPoP proof（解碼後 header）</b><pre><code id="dHead">（尚無）</code></pre></div>
+    <div class="screen"><b>payload</b><pre><code id="dPay">（尚無）</code></pre></div>
+  </div>
+  <div class="screen"><b>編碼後的 DPoP header 值（會真的放在 HTTP header）</b><pre><code id="dRaw">（尚無）</code></pre></div>
+
+  <h3 style="margin-top:16px">4. 換你當攻擊者</h3>
+  <p>先完成上面步驟 3 至少一次（攻擊者需要截到你的流量）。再按下面的按鈕，看伺服器怎麼判斷。</p>
+  <div class="row" id="atks"></div>
+  <div class="screen"><b>操作紀錄</b><div class="log" id="log"></div></div>
+</section>
+
+<section class="card">
+  <h2>5. 每一項檢查在擋什麼</h2>
+  <table>
+    <tr><th>檢查</th><th>擋的是</th><th>對應欄位</th></tr>
+    <tr><td>格式</td><td>不是 DPoP proof 的 JWT</td><td><code>typ=dpop+jwt</code>、<code>alg</code> 非對稱且不是 none、<code>jwk</code> 只含公鑰</td></tr>
+    <tr><td>簽名</td><td>內容被竄改、或不是持鑰者簽的</td><td>用 header 的 <code>jwk</code> 驗簽</td></tr>
+    <tr><td>方法與 URL</td><td>拿一次授權去做別的事、打別的服務</td><td><code>htm</code>、<code>htu</code>（不含 query）</td></tr>
+    <tr><td>時間</td><td>很久以前簽好的 proof</td><td><code>iat</code> 在合理窗口內</td></tr>
+    <tr><td>不重複</td><td>原封不動重放同一份 proof</td><td><code>jti</code> 唯一</td></tr>
+    <tr><td>token 對應</td><td>proof 被拿去配別的 token</td><td><code>ath</code> ＝ access token 的 SHA-256（base64url）</td></tr>
+    <tr><td>server nonce</td><td>預先批次簽好的 proof</td><td><code>nonce</code>（server 以 <code>DPoP-Nonce</code> header 給）</td></tr>
+    <tr><td>綁定</td><td>用別的鑰匙簽（攻擊者自己的金鑰）</td><td><code>jwk</code> 指紋 ＝ token 的 <code>cnf.jkt</code></td></tr>
+  </table>
+  <div class="note">第 4 步結束後，你會看到：<b>只偷到 token</b>、<b>偷到 proof</b>、<b>自己重新簽</b>，都過不了；只有「連私鑰一起偷」會過。這就是 DPoP 的能力邊界。</div>
+</section>
+
+<section class="card">
+  <h2>6. 該知道的限制與常見誤解</h2>
+  <details open><summary>DPoP 不是 client 認證</summary><p>它證明「持有某把金鑰」，不證明「你是哪個 client」。誰都能產生金鑰對。要證明身分，仍需 <code>private_key_jwt</code>、mTLS 等（Scenario 00）。</p></details>
+  <details><summary>私鑰被偷就沒用了</summary><p>實驗室的最後一個按鈕就是示範。對策：金鑰不可匯出（TPM / HSM / Secure Enclave）、短效 token、撤銷與即時訊號（見 building blocks ⑦）。</p></details>
+  <details><summary>瀏覽器內的 XSS 仍然危險</summary><p>惡意腳本若跑在頁面裡，可以用頁面的金鑰替自己簽 proof，或自己建一組金鑰去拿新 token。RFC 10017 的建議是：別把 token 放在瀏覽器裡（用 BFF）。</p></details>
+  <details><summary>還是要 HTTPS</summary><p>DPoP 不加密流量，只是讓被截到的 token 難以重用。</p></details>
+  <details><summary>refresh token 也要綁</summary><p>token request 必須帶 proof，包含 refresh。給 public client 的 refresh token 會綁定這把金鑰，網站稱這是「Scenario 01 那一頁價值最高的一行設定」。</p></details>
+  <details><summary>常見的 header 與錯誤</summary>
+<pre><code>Authorization: DPoP &lt;access token&gt;      ← 注意：scheme 是 DPoP，不是 Bearer
+DPoP: &lt;proof JWT&gt;                      ← 只能有一個
+
+invalid_dpop_proof        proof 不合格
+use_dpop_nonce            AS 回 400（RS 回 401 + WWW-Authenticate: DPoP error="use_dpop_nonce"），
+                          並帶 DPoP-Nonce header，client 用新 nonce 重簽再試</code></pre></details>
+</section>
+
+<section class="card">
+  <h2>7. 小測驗</h2>
+  <div id="quiz"></div>
+</section>
+
+<section class="card">
+  <h2>8. 在階梯中的位置</h2>
+  <p><b>Scenario 00：</b>agent 自己的 token 就綁 DPoP；網站比較表說被盜後「只有幾分鐘，而且要同時拿到私鑰」。<br>
+  <b>Scenario 01：</b>access token 與 refresh token 都綁 DPoP。<br>
+  <b>Scenario 05：</b>跨網域換到的最終 token，網站範例是 DPoP 型別。<br>
+  <b>基準：</b>RFC 9700 建議 AS 與 RS 都做 sender-constrained token（mTLS 或 DPoP）；MCP 授權頁面目前沒有提到 DPoP。</p>
+  <p class="foot">資料來源：RFC 9449（前半原文，後半為摘要資料）、RFC 9700、RFC 10017、oauthforagents.dev Scenario 00 / 01。實驗室為教學模擬：真實的 AS 會簽出 JWT access token，並有更完整的 nonce 與重放快取策略。</p>
+</section>
+
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const enc=new TextEncoder(),dec=new TextDecoder();
+
+/* ---------- 1 ---------- */
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x===b));
+  const r=$("#r1");
+  if(b.dataset.m==="bearer"){r.className="result no";r.textContent="小偷直接拿 token 就能用：和你本人沒有差別，直到過期。";}
+  else{r.className="result ok";r.textContent="小偷有 token 卻簽不出 proof（沒有私鑰）：資源伺服器拒絕。";}
+});
+$("#r1").className="result no";$("#r1").textContent="小偷直接拿 token 就能用：和你本人沒有差別，直到過期。";
+
+/* ---------- crypto helpers ---------- */
+if(!(window.crypto&&crypto.subtle)){$("#nocrypto").style.display="block";$("#genKey").disabled=true;}
+const b64u=buf=>{const b=new Uint8Array(buf);let s="";b.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const b64uJson=o=>b64u(enc.encode(JSON.stringify(o)));
+const unb64u=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const bin=atob(s);return Uint8Array.from(bin,c=>c.charCodeAt(0))};
+const parseJson=s=>JSON.parse(dec.decode(unb64u(s)));
+const sha256u=async s=>b64u(await crypto.subtle.digest("SHA-256",enc.encode(s)));
+async function genKey(){
+  const k=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);
+  const jwk=await crypto.subtle.exportKey("jwk",k.publicKey);
+  const pub={kty:jwk.kty,crv:jwk.crv,x:jwk.x,y:jwk.y};
+  const jkt=await sha256u(JSON.stringify({crv:pub.crv,kty:pub.kty,x:pub.x,y:pub.y})); // RFC 7638
+  return {priv:k.privateKey,pub,jkt};
+}
+async function thumb(pub){return sha256u(JSON.stringify({crv:pub.crv,kty:pub.kty,x:pub.x,y:pub.y}))}
+async function makeProof(key,{htm,htu,iat,jti,ath,nonce}){
+  const header={typ:"dpop+jwt",alg:"ES256",jwk:key.pub};
+  const payload={jti,htm,htu,iat};
+  if(ath)payload.ath=ath;if(nonce)payload.nonce=nonce;
+  const data=b64uJson(header)+"."+b64uJson(payload);
+  const sig=await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},key.priv,enc.encode(data));
+  return {jwt:data+"."+b64u(sig),header,payload};
+}
+const rnd=()=>b64u(crypto.getRandomValues(new Uint8Array(12)));
+const now=()=>Math.floor(Date.now()/1000);
+
+/* ---------- state ---------- */
+const S={key:null,attacker:null,token:null,tokenRec:null,lastLegit:null,seen:new Set(),nonce:null,iatWindow:60};
+
+/* ---------- server ---------- */
+async function verifyProof(jwt,req,ctx){
+  // returns array of checks {name,state:'pass'|'fail'|'skip',why}
+  const out=[];const add=(name,ok,why,skip)=>out.push({name,state:skip?"skip":ok?"pass":"fail",why});
+  if(!jwt){add("有帶 DPoP header",false,"請求沒有 DPoP header，無法證明持有金鑰。");return out;}
+  add("有帶 DPoP header",true,"");
+  let h,p,sigOk=false,parts=jwt.split(".");
+  try{h=parseJson(parts[0]);p=parseJson(parts[1]);}catch(e){add("格式",false,"不是合法的 JWT。");return out;}
+  const fmtOk=h.typ==="dpop+jwt"&&h.alg&&h.alg!=="none"&&!String(h.alg).startsWith("HS")&&h.jwk&&!h.jwk.d;
+  add("格式",fmtOk,fmtOk?"typ=dpop+jwt，非對稱演算法，jwk 為公鑰。":"typ、alg 或 jwk 不符規定。");
+  try{
+    const pk=await crypto.subtle.importKey("jwk",h.jwk,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+    sigOk=await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},pk,unb64u(parts[2]),enc.encode(parts[0]+"."+parts[1]));
+  }catch(e){sigOk=false}
+  add("簽名",sigOk,sigOk?"用 header 內的公鑰驗證通過。":"簽名驗證失敗：內容被改過，或不是這把金鑰簽的。");
+  add("htm（HTTP 方法）",p.htm===req.method,p.htm===req.method?"方法相符："+req.method:`proof 簽的是 ${p.htm}，這次請求是 ${req.method}。`);
+  add("htu（目標 URL）",p.htu===req.url,p.htu===req.url?"URL 相符。":`proof 簽給 ${p.htu}，這次請求打的是 ${req.url}。`);
+  const dt=Math.abs(now()-p.iat);
+  add("iat（時間窗口）",dt<=S.iatWindow,dt<=S.iatWindow?"在 ±"+S.iatWindow+" 秒內。":`proof 是 ${dt} 秒前（或未來）簽的，超出 ±${S.iatWindow} 秒。`);
+  if($("#optJti").checked){const dup=S.seen.has(p.jti);add("jti（不重複）",!dup&&!!p.jti,dup?"這個 jti 已經出現過：重放。":"第一次出現。");}
+  else add("jti（不重複）",true,"（伺服器設定為不檢查）",true);
+  if(ctx.expectAth){const ath=await sha256u(req.token||"");add("ath（綁 token）",p.ath===ath,p.ath===ath?"與 access token 的雜湊相符。":"proof 沒有帶或對不上這個 access token。");}
+  else add("ath（綁 token）",true,"token 請求階段不需要。",true);
+  if($("#optNonce").checked){add("nonce",p.nonce===S.nonce,p.nonce===S.nonce?"與伺服器當前 nonce 相符。":"缺少或不是伺服器當前的 nonce（會回 use_dpop_nonce）。");}
+  else add("nonce",true,"（伺服器未要求）",true);
+  if(ctx.rec){const t=await thumb(h.jwk);add("綁定（cnf.jkt）",t===ctx.rec.jkt,t===ctx.rec.jkt?"proof 的金鑰指紋等於 token 的 cnf.jkt。":"proof 的金鑰指紋 ≠ token 綁定的 cnf.jkt：不是同一把鑰匙。");}
+  else add("綁定（cnf.jkt）",true,"發 token 時，AS 會記下這把金鑰的指紋。",true);
+  out.meta={p,h};return out;
+}
+function render(out,label){
+  const failed=out.filter(c=>c.state==="fail");
+  const v=$("#verdict");
+  if(failed.length){v.className="result no";v.textContent="✗ 伺服器拒絕（"+label+"）";}
+  else{v.className="result ok";v.textContent="✓ 伺服器放行（"+label+"）";}
+  $("#checks").innerHTML=out.map(c=>`<li class="${c.state}"><span class="m">${c.state==="pass"?"✓":c.state==="fail"?"✗":"–"}</span><span class="t"></span></li>`).join("");
+  $("#checks").querySelectorAll(".t").forEach((e,i)=>{e.textContent=out[i].name;const s=document.createElement("small");s.textContent=out[i].why;e.appendChild(s)});
+  return !failed.length;
+}
+function log(cls,msg){const d=document.createElement("div");d.className=cls;d.textContent=new Date().toLocaleTimeString()+"  "+msg;const L=$("#log");L.prepend(d)}
+function show(proof){
+  $("#dHead").textContent=JSON.stringify({...proof.header,jwk:{...proof.header.jwk,x:proof.header.jwk.x.slice(0,10)+"…",y:proof.header.jwk.y.slice(0,10)+"…"}},null,2);
+  $("#dPay").textContent=JSON.stringify(proof.payload,null,2);
+  $("#dRaw").textContent="DPoP: "+proof.jwt.slice(0,140)+"…";
+}
+function bumpNonce(){S.nonce=rnd();$("#nonceNow").textContent=S.nonce}
+$("#optNonce").onchange=()=>{if($("#optNonce").checked)bumpNonce();else{S.nonce=null;$("#nonceNow").textContent="（未啟用）"}};
+
+/* ---------- step 1 ---------- */
+$("#genKey").onclick=async()=>{
+  S.key=await genKey();
+  $("#keyInfo").innerHTML="";const d=document.createElement("div");d.textContent="私鑰只存在這個分頁的記憶體裡，不會送出。公鑰指紋（jkt）：";
+  const c=document.createElement("code");c.textContent=S.key.jkt;d.appendChild(c);$("#keyInfo").appendChild(d);
+  $("#n1").className="stepn";$("#n2").className="stepn";$("#getTok").disabled=false;$("#tokInfo").textContent="準備好了，可以向 AS 要 token。";
+  log("ok","產生金鑰對 jkt="+S.key.jkt.slice(0,12)+"…");
+};
+/* ---------- step 2 ---------- */
+$("#getTok").onclick=async()=>{
+  const req={method:"POST",url:"https://auth.example.com/token"};
+  let nonce=null;if($("#optNonce").checked)nonce=S.nonce;
+  const proof=await makeProof(S.key,{htm:req.method,htu:req.url,iat:now(),jti:rnd(),nonce});
+  show(proof);
+  const out=await verifyProof(proof.jwt,req,{expectAth:false,rec:null});
+  const ok=render(out,"token endpoint");
+  if(!ok){log("no","AS 拒絕 token 請求");return;}
+  S.seen.add(proof.payload.jti);
+  S.token="at_"+rnd();S.tokenRec={jkt:S.key.jkt,aud:"tickets.example.com 與 billing.example.com（示意）",sub:"user:9f3c21"};
+  $("#tokInfo").innerHTML="";const pre=document.createElement("pre");const code=document.createElement("code");
+  code.textContent=JSON.stringify({token_type:"DPoP",access_token:S.token,"（AS 記錄的綁定）":{sub:S.tokenRec.sub,cnf:{jkt:S.tokenRec.jkt}}},null,2);
+  pre.appendChild(code);$("#tokInfo").appendChild(pre);
+  $("#n3").className="stepn";$("#send").disabled=false;document.querySelectorAll(".atk").forEach(b=>b.disabled=false);
+  log("ok","AS 發出 DPoP 綁定的 token，cnf.jkt = 你的金鑰指紋");
+};
+/* ---------- resource call ---------- */
+async function legitSend(){
+  const method=$("#meth").value,url=$("#url").value;
+  const attempt=async nonce=>{
+    const proof=await makeProof(S.key,{htm:method,htu:url,iat:now(),jti:rnd(),ath:await sha256u(S.token),nonce});
+    return proof;
+  };
+  let proof=await attempt(S.clientNonce||null);
+  show(proof);
+  let out=await verifyProof(proof.jwt,{method,url,token:S.token},{expectAth:true,rec:S.tokenRec});
+  const onlyNonce=out.filter(c=>c.state==="fail").length===1&&out.find(c=>c.name==="nonce"&&c.state==="fail");
+  if(onlyNonce){
+    log("mid","伺服器回 401 use_dpop_nonce，並給新 nonce（DPoP-Nonce header）；agent 自動重簽重試");
+    S.clientNonce=S.nonce;
+    proof=await attempt(S.clientNonce);show(proof);
+    out=await verifyProof(proof.jwt,{method,url,token:S.token},{expectAth:true,rec:S.tokenRec});
+  }
+  const ok=render(out,method+" "+url.replace("https://",""));
+  if(ok){S.seen.add(proof.payload.jti);S.lastLegit={jwt:proof.jwt,method,url,proof};log("ok","合法請求通過："+method+" "+url);}
+  else log("no","合法請求被拒："+out.filter(c=>c.state==="fail").map(c=>c.name).join("、"));
+}
+$("#send").onclick=legitSend;
+
+/* ---------- attacks ---------- */
+const ATK=[
+ {k:"tokonly",t:"只偷到 token（沒 proof）",f:async()=>({jwt:null,method:"GET",url:"https://tickets.example.com/tickets",note:"小偷把 token 當 Bearer 用。"})},
+ {k:"replay",t:"重放截到的 proof（同一請求）",f:async()=>{if(!S.lastLegit)return null;return {jwt:S.lastLegit.jwt,method:S.lastLegit.method,url:S.lastLegit.url,note:"原封不動重送同一份 proof。"}}},
+ {k:"otherurl",t:"同一份 proof，改打別的 URL",f:async()=>{if(!S.lastLegit)return null;const u=S.lastLegit.url.includes("tickets")?"https://billing.example.com/invoices":"https://tickets.example.com/tickets";return {jwt:S.lastLegit.jwt,method:S.lastLegit.method,url:u,note:"proof 是給 "+S.lastLegit.url+" 的。"}}},
+ {k:"othermeth",t:"同一份 proof，把動作換成 DELETE",f:async()=>{if(!S.lastLegit)return null;return {jwt:S.lastLegit.jwt,method:"DELETE",url:S.lastLegit.url,note:"GET 的 proof 想拿去做 DELETE。"}}},
+ {k:"tamper",t:"竄改 payload（不重簽）",f:async()=>{if(!S.lastLegit)return null;const parts=S.lastLegit.jwt.split(".");const p=parseJson(parts[1]);p.htm="DELETE";p.jti=rnd();const forged=parts[0]+"."+b64uJson(p)+"."+parts[2];return {jwt:forged,method:"DELETE",url:S.lastLegit.url,note:"改了 htm 與 jti，但沒有私鑰，只能沿用舊簽名。"}}},
+ {k:"ownkey",t:"用攻擊者自己的金鑰簽新 proof",f:async()=>{if(!S.lastLegit)return null;S.attacker=S.attacker||await genKey();const m=S.lastLegit.method,u=S.lastLegit.url;const proof=await makeProof(S.attacker,{htm:m,htu:u,iat:now(),jti:rnd(),ath:await sha256u(S.token),nonce:S.nonce});return {jwt:proof.jwt,method:m,url:u,note:"proof 本身完全合法，但是用別把鑰匙簽的。",proof}}},
+ {k:"old",t:"拿很久以前簽好的 proof（iat 10 分鐘前）",f:async()=>{if(!S.lastLegit)return null;const proof=await makeProof(S.key,{htm:S.lastLegit.method,htu:S.lastLegit.url,iat:now()-600,jti:rnd(),ath:await sha256u(S.token),nonce:S.nonce});return {jwt:proof.jwt,method:S.lastLegit.method,url:S.lastLegit.url,note:"（模擬：這份是你自己的金鑰當時簽的，現在被拿來用。）",proof}}},
+ {k:"stealkey",t:"連私鑰一起偷到",f:async()=>{if(!S.lastLegit)return null;const m="DELETE",u=S.lastLegit.url;const proof=await makeProof(S.key,{htm:m,htu:u,iat:now(),jti:rnd(),ath:await sha256u(S.token),nonce:S.nonce});return {jwt:proof.jwt,method:m,url:u,note:"攻擊者擁有私鑰，想簽什麼都行。",proof}}}
+];
+$("#atks").innerHTML=ATK.map(a=>`<button class="btn atk" data-a="${a.k}" disabled>${a.t}</button>`).join("");
+document.querySelectorAll("#atks .btn").forEach(b=>b.classList.add("atk"));
+$("#atks").onclick=async e=>{
+  const b=e.target.closest("[data-a]");if(!b||b.disabled)return;
+  if(!S.lastLegit&&b.dataset.a!=="tokonly"){log("mid","請先完成步驟 3：攻擊者需要先截到你的一次合法請求。");return;}
+  const a=ATK.find(x=>x.k===b.dataset.a);const r=await a.f();if(!r)return;
+  if(r.proof)show(r.proof);
+  const out=await verifyProof(r.jwt,{method:r.method,url:r.url,token:S.token},{expectAth:true,rec:S.tokenRec});
+  const ok=render(out,"攻擊："+a.t);
+  if(ok){S.seen.add(parseJson(r.jwt.split(".")[1]).jti);
+    log("no","⚠ 攻擊成功："+a.t+"。"+r.note+(a.k==="stealkey"?" 這就是 DPoP 的能力邊界。":""));}
+  else log("ok","✓ 被擋下："+a.t+"。原因："+out.filter(c=>c.state==="fail").map(c=>c.name).join("、"));
+};
+
+/* ---------- quiz ---------- */
+const Q=[
+ {q:"小偷只偷到 access token（沒有私鑰），為什麼 DPoP 能擋？",o:["因為 token 被加密了","因為資源伺服器要求每次請求附上用私鑰簽的 proof","因為 token 很快就過期"],a:1,e:"token 本身沒變難偷，變的是『偷到也沒用』：需要同一把私鑰現場簽名。"},
+ {q:"proof 裡的 htu 和 htm 在防什麼？",o:["防 token 過期","防同一份 proof 被拿去打別的 URL 或做別的動作","防 TLS 被降級"],a:1,e:"htu 是目標 URL，htm 是 HTTP 方法。proof 只對『那一個請求』有效。"},
+ {q:"下列哪一種情況 DPoP 擋不住？",o:["有人截到 token 並重送","有人截到一份舊 proof 並重送","攻擊者取得了 client 的私鑰（或能在你的程式內執行程式碼）"],a:2,e:"DPoP 的前提是私鑰沒外洩。私鑰被偷、或惡意腳本能直接替你簽名，就破功。"},
+ {q:"DPoP 能不能取代 private_key_jwt 這類 client 認證？",o:["可以，兩者功能相同","不行，DPoP 證明持有金鑰，不證明你是哪個 client","只有 refresh token 時可以"],a:1,e:"任何人都能產生金鑰對。DPoP 是 sender 綁定，不是身分認證。"}
+];
+$("#quiz").innerHTML="";
+Q.forEach((q,i)=>{
+  const d=document.createElement("div");d.className="q";
+  const t=document.createElement("b");t.textContent=(i+1)+". "+q.q;d.appendChild(t);
+  const o=document.createElement("div");o.className="opts";
+  const fb=document.createElement("div");fb.className="fb";
+  q.o.forEach((x,j)=>{const b=document.createElement("button");b.className="btn";b.style.textAlign="left";b.textContent=x;
+    b.onclick=()=>{fb.textContent=(j===q.a?"✓ 答對了。":"✗ 再想想。")+q.e;fb.style.color=j===q.a?"var(--ok)":"var(--danger)";};o.appendChild(b)});
+  d.appendChild(o);d.appendChild(fb);$("#quiz").appendChild(d);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ID-JAG 互動實驗室：讓公司 IdP 替 Agent 跨系統開通行證</title>
+<style>
+:root{--bg:#f6f8fb;--surface:#fff;--alt:#f0f4fa;--text:#182230;--muted:#4b5a6e;--border:#d7e0ec;--primary:#1d4ed8;--psoft:#e8f0fe;--accent:#0f766e;--asoft:#e6f6f4;--warn:#b45309;--wsoft:#fef3c7;--danger:#b91c1c;--dsoft:#fee2e2;--ok:#15803d;--oksoft:#dcfce7;--shadow:0 6px 20px rgba(24,34,48,.06);--r:14px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.75;font-size:16px}
+.container{max-width:1020px;margin:0 auto;padding:20px 16px 56px}
+header.hero{background:linear-gradient(135deg,#0f172a,#1d4ed8 60%,#0f766e);color:#fff;padding:28px 24px;border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:24px}
+.badge{display:inline-block;background:rgba(255,255,255,.18);font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;margin-bottom:10px}
+header.hero h1{margin:0 0 10px;font-size:clamp(21px,3.8vw,31px);line-height:1.3}
+header.hero p{margin:0;max-width:790px;color:rgba(255,255,255,.94)}
+section.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px 20px;margin-bottom:22px;box-shadow:var(--shadow)}
+h2{margin:0 0 12px;font-size:21px;line-height:1.35}h3{margin:0 0 6px;font-size:17px}
+p{margin:0 0 10px}p:last-child{margin:0}
+code{background:var(--alt);padding:1px 6px;border-radius:5px;font-size:.9em}
+pre{background:#0f172a;color:#e2e8f0;padding:10px 12px;border-radius:10px;overflow-x:auto;font-size:12.5px;line-height:1.5;margin:8px 0;white-space:pre-wrap;word-break:break-all}
+pre code{background:none;padding:0;color:inherit}
+.lead{background:var(--psoft);border-left:4px solid var(--primary);padding:14px 16px;border-radius:8px;margin-bottom:14px}
+.note{background:var(--wsoft);border-left:4px solid var(--warn);padding:12px 14px;border-radius:8px;margin-top:12px;font-size:15px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.box{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--alt)}
+.box.good{background:#f2fbf8;border-color:#b7e4d8}.box.bad{background:#fff7f7;border-color:#f3c5c5}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;margin-bottom:6px;background:var(--asoft);color:var(--accent)}
+.bad .tag{background:var(--dsoft);color:var(--danger)}
+.big{font-size:28px;line-height:1.2}
+.btn{border:1px solid var(--border);background:#fff;border-radius:8px;padding:6px 14px;cursor:pointer;font:inherit;font-size:14px}
+.btn:hover:not(:disabled){border-color:var(--primary);color:var(--primary)}
+.btn.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn.main{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:700}
+.btn.atk{border-color:#f3c5c5;color:var(--danger);background:#fff7f7}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--border);border-radius:8px;background:#fff}
+input[type=range]{width:100%}
+.result{border-radius:12px;padding:12px 14px;font-weight:600;margin:8px 0}
+.result.ok{background:var(--oksoft);color:var(--ok)}.result.no{background:var(--dsoft);color:var(--danger)}.result.mid{background:var(--wsoft);color:var(--warn)}
+.screen{border:1px dashed var(--border);border-radius:10px;padding:10px 12px;background:var(--alt);font-size:14px;margin-top:8px}
+.screen b{display:block;font-size:12px;color:var(--muted)}
+.lab{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.col{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:#fff;margin-bottom:10px}
+.col h3{display:flex;align-items:center;gap:8px}
+.stepn{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;font-size:14px;align-items:center;justify-content:center;flex:none}
+.stepn.off{background:#94a3b8}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:14px}
+.checks li:last-child{border:0}
+.checks .m{width:22px;flex:none;font-weight:800}
+.checks .pass .m{color:var(--ok)}.checks .fail .m{color:var(--danger)}.checks .skip .m{color:#94a3b8}
+.checks small{display:block;color:var(--muted)}
+.log{max-height:220px;overflow:auto;font-size:13px;border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:var(--alt)}
+.log div{padding:3px 0;border-bottom:1px dashed var(--border)}
+.log .ok{color:var(--ok)}.log .no{color:var(--danger)}.log .mid{color:var(--warn)}
+.kv{font-size:13px;color:var(--muted)}
+label.ck{display:flex;gap:8px;align-items:flex-start;margin:5px 0;font-size:14.5px;cursor:pointer}
+label.ck input{margin-top:6px}
+/* stepper */
+.actors{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}
+.actor{border:2px solid var(--border);border-radius:10px;padding:8px 4px;text-align:center;font-size:13.5px;font-weight:600;background:var(--alt);transition:.2s}
+.actor small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+.actor.on{border-color:var(--primary);background:var(--psoft)}
+.stepbar{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.sb{width:34px;height:34px;border-radius:50%;border:2px solid var(--border);background:#fff;font:inherit;font-weight:700;cursor:pointer}
+.sb.on{background:var(--primary);color:#fff;border-color:var(--primary)}.sb.done{border-color:var(--primary);color:var(--primary)}
+.panel{border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:#fff}
+.panel .dir{font-weight:700;color:var(--primary);margin-bottom:4px}
+/* claims */
+.claims{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.claim{border:1px solid var(--border);background:#fff;border-radius:999px;padding:2px 12px;cursor:pointer;font:inherit;font-size:13.5px;font-family:ui-monospace,Menlo,monospace}
+.claim.req{border-color:#93c5fd;background:var(--psoft)}.claim.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.bar{height:16px;border-radius:8px;background:var(--alt);overflow:hidden;border:1px solid var(--border)}
+.bar>i{display:block;height:100%;transition:.2s}
+.barlab{display:flex;justify-content:space-between;font-size:13.5px;margin:6px 0 3px}
+details{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:#fff}
+summary{cursor:pointer;font-weight:700}details[open]{background:var(--psoft)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td,th{border-bottom:1px solid var(--border);padding:8px;text-align:left;vertical-align:top}th{background:var(--alt)}
+.q{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.q .opts{display:flex;flex-direction:column;gap:6px;margin-top:6px}.q .fb{margin-top:6px;font-size:14.5px}
+.foot{text-align:center;color:var(--muted);font-size:14px;margin-top:10px}
+@media(max-width:820px){.grid2,.grid3,.grid4,.lab{grid-template-columns:1fr}.actors{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header class="hero">
+  <span class="badge">draft-ietf-oauth-identity-assertion-authz-grant-06 · Cross-App Access（XAA）</span>
+  <h1>ID-JAG 互動實驗室：讓公司 IdP 替 Agent 跨系統開通行證</h1>
+  <p>先搞懂「為什麼需要它」，再在瀏覽器裡<b>真的</b>由模擬的公司 IdP 簽出一張 ID-JAG，拿去給另一個系統驗證；最後換你亂搞：送錯對象、換別的 client、竄改權限，看每一關怎麼擋。</p>
+</header>
+
+<section class="card">
+  <h2>1. 一個故事：員工、AI Agent、聊天系統</h2>
+  <div class="lead">Alice 在 Acme 公司上班，已經用公司帳號登入了 <b>AI Agent 應用</b>。這個 agent 現在要讀 Alice 在 <b>聊天系統</b>的訊息。聊天系統從來沒聽過這個 agent，怎麼辦？</div>
+  <div class="grid3">
+    <div class="box bad"><span class="tag">做法 A：每次跳同意視窗</span><p>每個 app 連每個 API 都問員工一次。點多了就變「同意疲勞」，隨便按。</p></div>
+    <div class="box bad"><span class="tag">做法 B：貼長期密鑰</span><p>把聊天系統的 API key 貼進 agent。外洩就是長期外洩，公司也看不見誰在用。</p></div>
+    <div class="box good"><span class="tag">做法 C：ID-JAG</span><p>員工只要登入公司 IdP 一次；agent 請 IdP 開一張<b>短效、指定對象</b>的證明，拿去聊天系統換通行證。公司管理員在 IdP 一處決定誰能連誰。</p></div>
+  </div>
+  <p class="kv" style="margin-top:8px">名詞：ID-JAG ＝ Identity Assertion JWT Authorization Grant；社群也叫它 Cross-App Access（XAA）。</p>
+
+  <h3 style="margin-top:14px">試算：公司規模變大時</h3>
+  <div class="grid3">
+    <label class="kv">員工數：<b id="vU">200</b><input type="range" id="U" min="10" max="2000" value="200" step="10"></label>
+    <label class="kv">Agent / 應用數：<b id="vA">5</b><input type="range" id="A" min="1" max="20" value="5"></label>
+    <label class="kv">要連的服務數：<b id="vR">8</b><input type="range" id="R" min="1" max="40" value="8"></label>
+  </div>
+  <div class="barlab"><span>做法 A：同意彈窗總次數（最壞情況，每人×每 app×每服務）</span><b id="tA"></b></div><div class="bar"><i id="bA" style="background:var(--danger)"></i></div>
+  <div class="barlab"><span>做法 C：員工只需 SSO 登入 1 次；管理員要審的「app × 服務」授權格</span><b id="tC"></b></div><div class="bar"><i id="bC" style="background:var(--ok)"></i></div>
+  <p class="kv" style="margin-top:6px">這是示意用的粗略估算：重點是「人要按的次數」與「管理員要看的地方」，隨規模的變化完全不同。</p>
+</section>
+
+<section class="card">
+  <h2>2. 先認識五個角色</h2>
+  <div class="grid4" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+    <div class="box"><div class="big">🙋</div><h3>使用者</h3><p>Alice，用 <code>sub</code> 識別。</p></div>
+    <div class="box"><div class="big">🤖</div><h3>Client</h3><p>AI Agent 應用。同時是 IdP 的 SSO 對象，也是聊天系統的 OAuth client。</p></div>
+    <div class="box"><div class="big">🏢</div><h3>IdP</h3><p>公司的身分系統（OIDC / SAML）。簽發 ID-JAG，是公司規則的執行處。</p></div>
+    <div class="box"><div class="big">🔐</div><h3>Resource AS</h3><p>聊天系統的授權伺服器。信任 IdP 的簽章，但保有自己發 token 的最終決定權。</p></div>
+    <div class="box"><div class="big">💬</div><h3>Resource Server</h3><p>聊天 API。只驗 Resource AS 簽的 token，<b>不需要認識 IdP</b>。</p></div>
+  </div>
+  <h3 style="margin-top:14px">前提：動一個，看哪裡斷掉</h3>
+  <div class="grid2">
+    <div>
+      <label class="ck"><input type="checkbox" class="pre" data-k="a" checked> Client 已在 <b>IdP</b> 註冊並可 SSO</label>
+      <label class="ck"><input type="checkbox" class="pre" data-k="b" checked> Client 已在 <b>Resource AS</b> 註冊</label>
+      <label class="ck"><input type="checkbox" class="pre" data-k="c" checked> Resource AS 已<b>信任 IdP</b>（簽章金鑰、SSO 對象）</label>
+      <label class="ck"><input type="checkbox" class="pre" data-k="d" checked> 管理員已在 IdP 允許此 Client 代使用者存取聊天系統</label>
+    </div>
+    <div><div class="result" id="preR"></div><div class="screen"><b>怎麼補</b><span id="preH"></span></div></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>3. 流程：四步走完</h2>
+  <div class="actors" id="actors"></div>
+  <div class="stepbar" id="stepbar"></div>
+  <div class="panel" id="panel"></div>
+  <div class="row"><button class="btn" id="prev">← 上一步</button><button class="btn" id="next">下一步 →</button></div>
+  <div class="note">重點是第 2 步與第 3 步：<b>兩段換證，每個網域只用自己簽的東西</b>。Resource AS 完全沒有跟 Alice 要同意，因為公司（IdP）已經在上游決定過了。</div>
+</section>
+
+<section class="card">
+  <h2>4. 實驗室（真的簽、真的驗）</h2>
+  <div id="nocrypto" class="note" style="display:none">這個環境沒有 WebCrypto（<code>crypto.subtle</code>），實驗室無法運作。請改用新版 Chrome / Firefox，並用 https、localhost 或本機檔案開啟。</div>
+  <p class="kv">用 ECDSA P-256（ES256）。IdP 與 Resource AS 都是頁面內的 JavaScript 模擬；金鑰只在這個分頁的記憶體裡。</p>
+  <div class="lab">
+    <div>
+      <div class="col">
+        <h3><span class="stepn" id="n1">1</span>建立信任（一次性的前置設定）</h3>
+        <div class="row"><button class="btn main" id="setup">產生 IdP 金鑰，並讓聊天系統信任它</button></div>
+        <div class="kv" id="setupInfo">尚未設定</div>
+      </div>
+      <div class="col">
+        <h3><span class="stepn off" id="n2">2</span>管理員在 IdP 設政策</h3>
+        <div class="kv">允許 <code>ai-agent-app</code> 代使用者取得的權限：</div>
+        <label class="ck"><input type="checkbox" class="pol" value="chat.read" checked> chat.read（聊天系統）</label>
+        <label class="ck"><input type="checkbox" class="pol" value="chat.history" checked> chat.history（聊天系統）</label>
+        <label class="ck"><input type="checkbox" class="pol" value="chat.write"> chat.write（聊天系統）</label>
+        <label class="ck"><input type="checkbox" class="pol" value="hr.read"> hr.read（<b>人資系統</b>）</label>
+        <label class="ck"><input type="checkbox" id="disabled"> 🚫 管理員停用整個 ai-agent-app（一鍵關閉）</label>
+      </div>
+      <div class="col">
+        <h3><span class="stepn off" id="n3">3</span>Agent 向 IdP 申請 ID-JAG</h3>
+        <div class="row"><span class="kv">目標系統：</span>
+          <select id="aud"><option value="chat">聊天系統（acme.chat.example）</option><option value="hr">人資系統（hr.example）</option></select></div>
+        <div class="kv">要求的 scope：</div>
+        <label class="ck"><input type="checkbox" class="req" value="chat.read" checked> chat.read</label>
+        <label class="ck"><input type="checkbox" class="req" value="chat.history" checked> chat.history</label>
+        <label class="ck"><input type="checkbox" class="req" value="chat.write"> chat.write</label>
+        <label class="ck"><input type="checkbox" class="req" value="hr.read"> hr.read</label>
+        <div class="row"><span class="kv">subject_token：</span>
+          <select id="subj"><option value="id_token">Alice 的 ID Token（正確）</option><option value="access_token">一個 access token（錯誤示範）</option></select></div>
+        <div class="row"><button class="btn main" id="exch" disabled>送出 Token Exchange</button></div>
+      </div>
+    </div>
+    <div>
+      <div class="col">
+        <h3>IdP 的判斷</h3>
+        <div class="result mid" id="idpV">尚未收到請求</div>
+        <ul class="checks" id="idpC"></ul>
+      </div>
+      <div class="col">
+        <h3><span class="stepn off" id="n4">4</span>拿 ID-JAG 去 Resource AS 換 access token</h3>
+        <div class="row"><span class="kv">Resource AS：</span><b id="rasName">聊天系統</b></div>
+        <label class="ck"><input type="checkbox" id="trackJti"> Resource AS 追蹤 jti（拒絕重複使用同一張）</label>
+        <div class="row"><button class="btn main" id="redeem" disabled>用 jwt-bearer 換通行證</button></div>
+        <div class="result mid" id="rasV">尚未送出</div>
+        <ul class="checks" id="rasC"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:6px">
+    <div class="screen"><b>ID-JAG 的 header</b><pre><code id="jH">（尚無）</code></pre></div>
+    <div class="screen"><b>ID-JAG 的 payload</b><pre><code id="jP">（尚無）</code></pre></div>
+  </div>
+
+  <h3 style="margin-top:16px">5. 換你亂搞</h3>
+  <p>先完成上面步驟 3（取得 ID-JAG）。下面每個按鈕都會拿同一張 ID-JAG 去做「不該做的事」，由 Resource AS 逐項檢查。</p>
+  <div class="row" id="atks"></div>
+  <div class="screen"><b>操作紀錄</b><div class="log" id="log"></div></div>
+</section>
+
+<section class="card">
+  <h2>6. ID-JAG 解剖：點每個欄位看意思</h2>
+  <p class="kv">藍底＝規格標示為必填；白底＝選填。header 的 <code>typ</code> 必須是 <code>oauth-id-jag+jwt</code>。</p>
+  <div class="claims" id="claims"></div>
+  <div class="screen"><b>說明</b><span id="claimD">點上面任一欄位。</span></div>
+</section>
+
+<section class="card">
+  <h2>7. 請求與錯誤長什麼樣</h2>
+  <details open><summary>第 2 步：向 IdP 做 Token Exchange</summary>
+<pre><code>POST /oauth2/token   （IdP 的 token endpoint）
+grant_type=urn:ietf:params:oauth:grant-type:token-exchange
+&amp;requested_token_type=urn:ietf:params:oauth:token-type:id-jag
+&amp;audience=https://acme.chat.example/          ← Resource AS 的 issuer（必填，只能一個）
+&amp;resource=https://api.chat.example/           ← 要用的 API（建議）
+&amp;scope=chat.read chat.history
+&amp;subject_token=&lt;ID Token&gt;
+&amp;subject_token_type=urn:ietf:params:oauth:token-type:id_token
+（另有 client 認證，例如 client_assertion）
+
+200 OK
+{ "issued_token_type": "urn:ietf:params:oauth:token-type:id-jag",
+  "access_token": "eyJ...",        ← 這其實是 ID-JAG（歷史原因沿用此欄位名）
+  "token_type": "N_A", "scope": "chat.read chat.history", "expires_in": 300 }</code></pre></details>
+  <details><summary>第 3 步：向 Resource AS 出示 ID-JAG</summary>
+<pre><code>POST /oauth2/token   （Resource AS）
+grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer
+&amp;assertion=&lt;ID-JAG&gt;
+（Client 要用自己在 Resource AS 的憑證認證）
+
+200 OK
+{ "token_type": "Bearer", "access_token": "...", "expires_in": 86400, "scope": "chat.read chat.history" }</code></pre>
+  <p>ID-JAG 若綁定 DPoP，grant_type 改為 <code>urn:ietf:params:oauth:grant-type:jwt-dpop</code>。Resource AS 應要求 client 認證；若既沒有 client 認證、ID-JAG 也不是 sender-constrained，必須以 <code>invalid_client</code> 拒絕。</p></details>
+  <details><summary>錯誤碼對照</summary>
+  <table>
+    <tr><th>誰回</th><th>錯誤</th><th>意思</th></tr>
+    <tr><td>IdP</td><td><code>invalid_request</code></td><td>subject token 有問題（例如拿 access token 當身分斷言、audience 不符）。換一個合格的可能可行</td></tr>
+    <tr><td>IdP</td><td><code>access_denied</code></td><td>政策不允許。再要一次也沒用；要走 app 指派 / 存取申請 / 權限流程補救</td></tr>
+    <tr><td>IdP</td><td><code>invalid_target</code></td><td>不認得這個 audience，或該資源不歸那個 Resource AS 管</td></tr>
+    <tr><td>IdP</td><td><code>invalid_client</code></td><td>client 認證失敗</td></tr>
+    <tr><td>Resource AS</td><td><code>invalid_grant</code></td><td>ID-JAG 驗證失敗（簽章、aud、client_id、過期、未信任的 issuer…）。重新取得一張可能有用</td></tr>
+    <tr><td>Resource AS</td><td><code>access_denied</code></td><td>ID-JAG 有效，但該使用者或 client 沒有授權/授權不足。重發也沒用</td></tr>
+  </table></details>
+  <details><summary>refresh token 怎麼處理？</summary><p>Resource AS <b>不應</b>回 refresh token。access token 過期後，client 可以再送同一張 ID-JAG（Resource AS 可拒絕壽命過長的 exp，或追蹤 jti）；ID-JAG 本身過期就回 IdP 要新的。IdP 可接受 refresh token 當 subject_token，省掉重新 SSO。</p></details>
+</section>
+
+<section class="card">
+  <h2>8. 跟 Identity Chaining 是什麼關係？</h2>
+  <table>
+    <tr><th></th><th>Identity Chaining（通用）</th><th>ID-JAG（企業 profile）</th></tr>
+    <tr><td>定位</td><td>跨信任網域的通用骨架：Token Exchange + JWT bearer</td><td>建在 chaining 之上，規範成「企業 IdP 中介」的具體格式（草案自稱為 cross-domain identity chaining 的一個實例）</td></tr>
+    <tr><td>換到的 token 型別</td><td>例：<code>...:token-type:jwt</code></td><td><code>requested_token_type=...:token-type:id-jag</code>，JWT header <code>typ=oauth-id-jag+jwt</code></td></tr>
+    <tr><td><code>audience</code> / <code>resource</code></td><td><code>resource</code> 或 <code>audience</code> 指 B 網域的 AS</td><td><code>audience</code> ＝ Resource AS 的 issuer；<code>resource</code> ＝ 要用的 API</td></tr>
+    <tr><td>subject_token</td><td>某個 A 網域接受的 token</td><td>OIDC ID Token、SAML 斷言，或 refresh token</td></tr>
+    <tr><td>狀態</td><td>RFC Editor queue</td><td>WG draft -06（2026-10-31），尚在 I-D Exists</td></tr>
+  </table>
+  <div class="note"><b>之前的疑問解開了：</b>我在 Scenario 05 那一頁標過「網站範例與 identity-chaining -17 對不上」。對照 ID-JAG 草案後，網站範例（<code>...:token-type:id-jag</code>、<code>audience</code> ＝ AS、<code>resource</code> ＝ API、grant 含 <code>client_id</code>）其實和 <b>ID-JAG profile</b> 一致；差異來自「通用骨架」與「profile」的分別，而不是網站寫錯。</div>
+</section>
+
+<section class="card">
+  <h2>9. 小測驗</h2>
+  <div id="quiz"></div>
+</section>
+
+<section class="card">
+  <h2>10. 這一頁的資料邊界</h2>
+  <p>• 草案資訊來自 datatracker 與 ietf.org 文字版 -06；其中<b>第 5～8 節與第 11 節後半是摘要資料，不是逐字原文</b>。<br>
+  • <b>安全性（Section 9）與隱私（Section 10）我沒有讀到原文</b>，所以這一頁沒有轉述那兩節的內容。上線前請直接閱讀。<br>
+  • 草案內文沒有提到 MCP；我也沒有查證它與 MCP 的 enterprise-managed authorization 的關係，所以不在這頁下結論。<br>
+  • 實驗室簡化了：真實部署還有 multi-tenant（<code>tenant</code>、<code>aud_tenant</code>）、SAML、DPoP / mTLS 綁定、subject 解析與 JIT 佈建。</p>
+  <p class="foot">相關頁面：<a href="id_jag_explainer.html">ID-JAG 基本版</a> · <a href="identity_chaining_explainer.html">Identity Chaining</a> · <a href="dpop_explainer.html">DPoP 實驗室</a> · <a href="index.html">總索引</a></p>
+</section>
+
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const enc=new TextEncoder(),dec=new TextDecoder();
+
+/* ---- 1 ---- */
+function calc(){
+  const U=+$("#U").value,A=+$("#A").value,R=+$("#R").value;
+  $("#vU").textContent=U;$("#vA").textContent=A;$("#vR").textContent=R;
+  const a=U*A*R,c=A*R,max=2000*20*40;
+  $("#tA").textContent=a.toLocaleString()+" 次";$("#tC").textContent=c.toLocaleString()+" 格 + 員工 SSO 各 1 次";
+  $("#bA").style.width=Math.max(2,Math.min(100,a/max*100*8))+"%";
+  $("#bC").style.width=Math.max(2,Math.min(100,c/(20*40)*100*0.15))+"%";
+}
+["U","A","R"].forEach(i=>document.getElementById(i).oninput=calc);calc();
+
+/* ---- 2 ---- */
+const PRE={
+ a:["Client 沒在 IdP 註冊","IdP 不認得它，無法 SSO，也無法對它發 ID-JAG。先在 IdP 註冊此 app。"],
+ b:["Client 沒在 Resource AS 註冊","ID-JAG 裡的 client_id 要對得上 Resource AS 的 client。先在聊天系統註冊（可用靜態註冊或 Client ID Metadata Document）。"],
+ c:["Resource AS 不信任 IdP","Resource AS 會以 invalid_grant 拒絕：iss 不是它信任的 IdP。需設定該 IdP 的 issuer 與金鑰（jwks_uri）。"],
+ d:["管理員沒開通","IdP 在 Token Exchange 直接回 access_denied：政策不允許。要走 app 指派 / 存取申請流程。"]
+};
+function pre(){
+  const miss=Object.keys(PRE).filter(k=>!document.querySelector(`.pre[data-k=${k}]`).checked);
+  const r=$("#preR");
+  if(!miss.length){r.className="result ok";r.textContent="前提齊全：流程可以走通";$("#preH").textContent="沒有缺口。";}
+  else{r.className="result no";r.textContent="會斷在："+miss.map(k=>PRE[k][0]).join("；");$("#preH").textContent=miss.map(k=>PRE[k][1]).join(" ");}
+}
+$$(".pre").forEach(c=>c.onchange=pre);pre();
+
+/* ---- 3 ---- */
+const ACT=[["使用者","Alice"],["Client","AI Agent"],["IdP","公司身分系統"],["Resource AS","聊天系統授權"],["Resource Server","聊天 API"]];
+const ST=[
+ {on:[0,1,2],t:"1. 使用者 SSO 登入公司 IdP",d:"Client 把 Alice 導到 IdP（authorization code，scope 含 openid 與 offline_access）。IdP 可要求 MFA。Client 換到 ID Token（以及 refresh token）。",c:"GET /authorize?response_type=code&scope=openid%20offline_access&...\n→ 換回 id_token、refresh_token"},
+ {on:[1,2],t:"2. Client → IdP：拿 ID Token 換 ID-JAG",d:"Token Exchange。IdP 檢查 subject token 是合格的身分斷言、依管理員政策判斷是否允許，可只批准一部分 scope，然後簽一張短效的 ID-JAG（範例 300 秒）。",c:"requested_token_type=urn:ietf:params:oauth:token-type:id-jag\naudience=https://acme.chat.example/\nresource=https://api.chat.example/\nscope=chat.read chat.history\nsubject_token=<ID Token>"},
+ {on:[1,3],t:"3. Client → Resource AS：出示 ID-JAG",d:"JWT bearer grant。Resource AS 用事先信任的 IdP 金鑰驗簽，確認 aud 是自己、client_id 是出示者，再依自己的政策簽出自己的 access token。不問使用者同意。",c:"grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer\nassertion=<ID-JAG>\n→ { \"access_token\": \"...\", \"token_type\": \"Bearer\", \"expires_in\": 86400 }"},
+ {on:[1,4],t:"4. Client → Resource Server：用通行證存取",d:"聊天 API 只驗 Resource AS 簽的 token，完全不需認識 IdP。",c:"GET /messages\nAuthorization: Bearer <access token>"}
+];
+let cur=0;
+function stp(){const s=ST[cur];
+  $("#actors").innerHTML=ACT.map((x,i)=>`<div class="actor ${s.on.includes(i)?'on':''}">${x[0]}<small>${x[1]}</small></div>`).join("");
+  $("#stepbar").innerHTML=ST.map((_,i)=>`<button class="sb ${i===cur?'on':i<cur?'done':''}" data-i="${i}">${i+1}</button>`).join("");
+  $("#panel").innerHTML=`<div class="dir"></div><p></p><pre><code></code></pre>`;
+  $("#panel .dir").textContent=s.t;$("#panel p").textContent=s.d;$("#panel code").textContent=s.c;}
+$("#stepbar").onclick=e=>{const b=e.target.closest("[data-i]");if(b){cur=+b.dataset.i;stp()}};
+$("#prev").onclick=()=>{cur=Math.max(0,cur-1);stp()};$("#next").onclick=()=>{cur=Math.min(3,cur+1);stp()};stp();
+
+/* ---- crypto ---- */
+if(!(window.crypto&&crypto.subtle)){$("#nocrypto").style.display="block";$("#setup").disabled=true;}
+const b64u=buf=>{const b=new Uint8Array(buf);let s="";b.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const b64uJ=o=>b64u(enc.encode(JSON.stringify(o)));
+const unb=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const pj=s=>JSON.parse(dec.decode(unb(s)));
+const rnd=()=>b64u(crypto.getRandomValues(new Uint8Array(10)));
+const now=()=>Math.floor(Date.now()/1000);
+const gen=()=>crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);
+async function sign(priv,header,payload){
+  const d=b64uJ(header)+"."+b64uJ(payload);
+  const sig=await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},priv,enc.encode(d));
+  return d+"."+b64u(sig);
+}
+async function verifySig(jwt,pub){
+  try{const p=jwt.split(".");return await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},pub,unb(p[2]),enc.encode(p[0]+"."+p[1]))}catch(e){return false}
+}
+
+/* ---- world ---- */
+const IDP="https://acme.idp.example/";
+const AS={chat:{iss:"https://acme.chat.example/",res:"https://api.chat.example/",name:"聊天系統",scopes:["chat.read","chat.history","chat.write"]},
+          hr:{iss:"https://hr.example/",res:"https://api.hr.example/",name:"人資系統",scopes:["hr.read"]}};
+const CLIENT="ai-agent-app";
+const W={idpKey:null,trusted:null,attacker:null,jag:null,jagMeta:null,seen:new Set(),exchanged:false};
+
+function log(c,m){const d=document.createElement("div");d.className=c;d.textContent=new Date().toLocaleTimeString()+"  "+m;$("#log").prepend(d)}
+function renderChecks(ul,v,out,okTxt,noTxt){
+  const bad=out.filter(c=>c.s==="fail");
+  v.className="result "+(bad.length?"no":"ok");v.textContent=bad.length?noTxt:okTxt;
+  ul.innerHTML=out.map(c=>`<li class="${c.s}"><span class="m">${c.s==="pass"?"✓":c.s==="fail"?"✗":"–"}</span><span class="t"></span></li>`).join("");
+  ul.querySelectorAll(".t").forEach((e,i)=>{e.textContent=out[i].n;const s=document.createElement("small");s.textContent=out[i].w;e.appendChild(s)});
+  return !bad.length;
+}
+$("#aud").onchange=()=>{$("#rasName").textContent=AS[$("#aud").value].name};
+
+/* step 1 */
+$("#setup").onclick=async()=>{
+  W.idpKey=await gen();W.trusted=W.idpKey.publicKey;
+  $("#setupInfo").textContent="IdP 金鑰已產生；聊天系統與人資系統都已把 IdP（"+IDP+"）的公鑰加入信任清單（現實中是透過 jwks_uri）。";
+  ["n1","n2","n3","n4"].forEach(i=>$("#"+i).className="stepn");$("#exch").disabled=false;
+  log("ok","建立信任：Resource AS 現在信任 "+IDP);
+};
+
+/* step 3: IdP */
+function policy(){return $$(".pol").filter(c=>c.checked).map(c=>c.value)}
+$("#exch").onclick=async()=>{
+  const aud=$("#aud").value,A=AS[aud];
+  const req=$$(".req").filter(c=>c.checked).map(c=>c.value);
+  const out=[];const add=(n,ok,w,skip)=>out.push({n,s:skip?"skip":ok?"pass":"fail",w});
+  add("Client 已認證",true,"以 client_assertion 認證（示意）。");
+  const subjOk=$("#subj").value==="id_token";
+  add("subject_token 是合格的身分斷言",subjOk,subjOk?"ID Token 的 aud 與已認證 client 相符。":"access token 不得當身分斷言：invalid_request。");
+  add("audience 為已知的 Resource AS",true,"audience="+A.iss);
+  const dis=$("#disabled").checked;
+  add("管理員未停用此 app",!dis,dis?"此 app 被管理員停用：access_denied。":"可用。");
+  const allowed=policy().filter(s=>A.scopes.includes(s));
+  const granted=req.filter(s=>allowed.includes(s)&&A.scopes.includes(s));
+  const polOk=granted.length>0;
+  add("政策允許至少一項要求的 scope",polOk,polOk?"批准："+granted.join(" ")+(granted.length<req.length?"（只批准一部分）":""):"沒有任何一項被允許：access_denied。");
+  const ok=renderChecks($("#idpC"),$("#idpV"),out,"✓ IdP 簽發 ID-JAG","✗ IdP 拒絕（見下方哪一項）");
+  if(!ok){log("no","IdP 拒絕："+out.filter(c=>c.s==="fail").map(c=>c.n).join("、"));W.jag=null;$("#redeem").disabled=true;$$("#atks .btn").forEach(b=>b.disabled=true);return;}
+  const iat=now();
+  const header={alg:"ES256",typ:"oauth-id-jag+jwt",kid:"idp-key-1"};
+  const payload={jti:rnd(),iss:IDP,sub:"U019488227",aud:A.iss,client_id:CLIENT,iat,exp:iat+300,resource:A.res,scope:granted.join(" "),auth_time:iat-120,amr:["mfa"]};
+  W.jag=await sign(W.idpKey.privateKey,header,payload);W.jagMeta={header,payload,aud};
+  $("#jH").textContent=JSON.stringify(header,null,2);$("#jP").textContent=JSON.stringify(payload,null,2);
+  $("#redeem").disabled=false;$$("#atks .btn").forEach(b=>b.disabled=false);
+  log("ok","IdP 簽出 ID-JAG：aud="+A.iss+" scope="+payload.scope+"（5 分鐘有效）");
+};
+
+/* step 4: Resource AS */
+async function resourceAS(jwt,ctx){
+  const out=[];const add=(n,ok,w,skip)=>out.push({n,s:skip?"skip":ok?"pass":"fail",w});
+  const self=AS[ctx.as];
+  if(!ctx.clientAuth){add("client 認證或 sender constraint",false,"沒有 client 認證，ID-JAG 也沒有綁定：invalid_client。");}
+  else add("client 認證",true,"以已註冊的憑證認證為 "+ctx.clientAuth+"。");
+  let h,p;try{const parts=jwt.split(".");h=pj(parts[0]);p=pj(parts[1]);}catch(e){add("格式",false,"不是合法 JWT。");return out;}
+  add("typ = oauth-id-jag+jwt",h.typ==="oauth-id-jag+jwt",h.typ==="oauth-id-jag+jwt"?"型別正確。":"typ 是 "+h.typ+"：這不是 ID-JAG（可能是 ID Token 或別的 JWT）。");
+  add("iss 是受信任的 IdP",p.iss===IDP,p.iss===IDP?"iss="+p.iss:"iss="+p.iss+" 不在信任清單。");
+  const sOk=await verifySig(jwt,W.trusted);
+  add("簽章（用該 IdP 的 jwks）",sOk,sOk?"簽章有效。":"簽章無效：內容被改過，或不是受信任 IdP 簽的。");
+  add("aud 是本 Resource AS",p.aud===self.iss,p.aud===self.iss?"aud="+self.iss:`aud=${p.aud}，但這裡是 ${self.iss}。`);
+  add("client_id 與已認證 client 相符",!!ctx.clientAuth&&p.client_id===ctx.clientAuth,p.client_id===ctx.clientAuth?"一致。":`ID-JAG 是發給 ${p.client_id}，出示者是 ${ctx.clientAuth||"（無）"}。`);
+  const t=ctx.at??now();
+  add("未過期",p.exp>t,p.exp>t?"尚有 "+(p.exp-t)+" 秒。":"已過期 "+(t-p.exp)+" 秒：invalid_grant。");
+  add("resource 歸本 AS 管",p.resource===self.res,p.resource===self.res?"resource="+self.res:"resource="+p.resource+" 不歸這個 AS 管。");
+  const sc=(p.scope||"").split(" ").filter(Boolean);const okSc=sc.length>0&&sc.every(s=>self.scopes.includes(s));
+  add("scope 在本 AS 政策內",okSc,okSc?"scope="+sc.join(" "):"含本 AS 不提供的 scope。");
+  if($("#trackJti").checked){const dup=W.seen.has(p.jti);add("jti 未被用過",!dup,dup?"這張 ID-JAG 已被用過：拒絕。":"第一次出現。");}
+  else add("jti 追蹤",true,"（未啟用；規格允許 client 在 access token 過期後重送同一張）",true);
+  out.payload=p;return out;
+}
+async function doRedeem(label,jwt,ctx){
+  const out=await resourceAS(jwt,ctx);
+  const ok=renderChecks($("#rasC"),$("#rasV"),out,"✓ Resource AS 簽出 access token（"+label+"）","✗ Resource AS 拒絕（"+label+"）");
+  return {ok,out};
+}
+$("#redeem").onclick=async()=>{
+  const r=await doRedeem("正常",W.jag,{as:W.jagMeta.aud,clientAuth:CLIENT});
+  if(r.ok){W.seen.add(r.out.payload.jti);log("ok","正常換發成功：scope="+r.out.payload.scope);}
+  else log("no","正常換發失敗："+r.out.filter(c=>c.s==="fail").map(c=>c.n).join("、"));
+};
+
+/* attacks */
+const ATK=[
+ ["wrongas","把 ID-JAG 送給另一個系統（aud 不符）",async()=>({jwt:W.jag,ctx:{as:W.jagMeta.aud==="chat"?"hr":"chat",clientAuth:CLIENT},note:"ID-JAG 只對指定的 Resource AS 有效。"})],
+ ["otherclient","別的 app 拿這張 ID-JAG 去換",async()=>({jwt:W.jag,ctx:{as:W.jagMeta.aud,clientAuth:"evil-app"},note:"client_id 必須與出示者相符。"})],
+ ["noclient","偷到 ID-JAG，但沒有 client 憑證",async()=>({jwt:W.jag,ctx:{as:W.jagMeta.aud,clientAuth:null},note:"沒有 client 認證也沒有 sender constraint 就必須拒絕。"})],
+ ["tamper","竄改 scope 加上 chat.write（不重簽）",async()=>{const p=W.jag.split(".");const pl=pj(p[1]);pl.scope+=" chat.write";return {jwt:p[0]+"."+b64uJ(pl)+"."+p[2],ctx:{as:W.jagMeta.aud,clientAuth:CLIENT},note:"想偷偷把權限放大。"}}],
+ ["fakeidp","假 IdP 用自己的金鑰簽一張（iss 偽造成 Acme）",async()=>{W.attacker=W.attacker||await gen();const pl={...W.jagMeta.payload,jti:rnd(),scope:AS[W.jagMeta.aud].scopes.join(" ")};return {jwt:await sign(W.attacker.privateKey,W.jagMeta.header,pl),ctx:{as:W.jagMeta.aud,clientAuth:CLIENT},note:"內容完全合理，但不是受信任金鑰簽的。"}}],
+ ["idtoken","拿 ID Token（typ 不對）冒充 ID-JAG",async()=>{const iat=now();const pl={...W.jagMeta.payload,jti:rnd()};return {jwt:await sign(W.idpKey.privateKey,{alg:"ES256",typ:"JWT"},pl),ctx:{as:W.jagMeta.aud,clientAuth:CLIENT},note:"IdP 簽的、內容像樣，但 typ 不是 oauth-id-jag+jwt。這個檢查防止把別種 JWT 當 ID-JAG。"}}],
+ ["late","10 分鐘後才拿來用（已過期）",async()=>({jwt:W.jag,ctx:{as:W.jagMeta.aud,clientAuth:CLIENT,at:now()+600},note:"ID-JAG 只有 5 分鐘壽命。"})],
+ ["again","同一張 ID-JAG 再送一次",async()=>({jwt:W.jag,ctx:{as:W.jagMeta.aud,clientAuth:CLIENT},note:"這不一定是攻擊：規格允許 client 在 access token 過期後重送。是否拒絕取決於 Resource AS 是否追蹤 jti。"})]
+];
+$("#atks").innerHTML=ATK.map(a=>`<button class="btn atk" data-a="${a[0]}" disabled>${a[1]}</button>`).join("");
+$("#atks").onclick=async e=>{
+  const b=e.target.closest("[data-a]");if(!b||b.disabled||!W.jag)return;
+  const a=ATK.find(x=>x[0]===b.dataset.a);const r=await a[2]();
+  const res=await doRedeem(a[1],r.jwt,r.ctx);
+  if(res.ok){W.seen.add(res.out.payload.jti);log(a[0]==="again"?"mid":"no",(a[0]==="again"?"放行（Resource AS 未追蹤 jti）：":"⚠ 攻擊成功：")+a[1]+"。"+r.note);}
+  else log("ok","✓ 被擋下："+a[1]+"。原因："+res.out.filter(c=>c.s==="fail").map(c=>c.n).join("、"));
+};
+
+/* claims */
+const CL=[
+ ["iss",1,"簽發者：IdP 的 issuer 識別碼。Resource AS 用它決定要信任哪組金鑰。"],
+ ["sub",1,"使用者在 IdP 的識別碼，由 IdP 針對 aud 那個 Resource AS 選擇；在 iss（或 iss + tenant）內必須唯一。Resource AS 用它對應到自己的使用者。"],
+ ["aud",1,"這張 ID-JAG 的收件者：Resource AS 的 issuer。陣列時必須剛好一個元素。"],
+ ["client_id",1,"Client 在 Resource AS 的識別碼（可以和它在 IdP 的不同）。必須等於向 Resource AS 認證的 client。"],
+ ["jti",1,"唯一編號，可用來偵測重複使用。"],
+ ["iat",1,"簽發時間。"],
+ ["exp",1,"到期時間。範例壽命 300 秒；『幾秒到幾分鐘』是設計重點。"],
+ ["resource",0,"RFC 8707 的 API 識別碼（字串或陣列）。access token 必須限制在這些 resource。"],
+ ["scope",0,"以空白分隔的權限。是 IdP 批准後的結果，可能比 Client 要求的少。"],
+ ["authorization_details",0,"RFC 9396 的結構化授權資訊（Scenario 03）。"],
+ ["act",0,"RFC 8693 的 actor：誰代表 subject 在行動。網站的範例含 act。"],
+ ["auth_time / acr / amr",0,"使用者最近一次登入的時間、強度、方式（例如 mfa），讓 Resource AS 能評估登入品質。"],
+ ["tenant / aud_tenant / aud_sub",0,"多租戶情境：IdP 的租戶、Resource AS 的租戶，以及使用者在 Resource AS 的 ID。"],
+ ["email / sub_id",0,"輔助對應使用者（JIT 佈建用）；sub_id 可放 SAML NameID 等其他種識別碼，且必須與 sub 指同一人。"],
+ ["cnf",0,"綁定持有者金鑰（DPoP / mTLS）。ID-JAG 若有綁定，grant_type 改用 jwt-dpop。"]
+];
+$("#claims").innerHTML=CL.map((c,i)=>`<button class="claim ${c[1]?'req':''}" data-c="${i}">${c[0]}</button>`).join("");
+$("#claims").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const c=CL[+b.dataset.c];
+  $$(".claim").forEach(x=>x.classList.toggle("on",x===b));$("#claimD").textContent=c[0]+"（"+(c[1]?"必填":"選填")+"）："+c[2];};
+
+/* quiz */
+const Q=[
+ {q:"Resource AS 為什麼不需要再跟 Alice 要一次同意？",o:["因為 ID-JAG 內含使用者的密碼","因為公司（IdP）已依管理員政策在上游決定過，Resource AS 只需驗證並套用自己的政策","因為 Resource AS 不管使用者是誰"],a:1,e:"IdP 是公司規則的執行處；Resource AS 信任它的簽章，但仍保有自己簽發 token 的最終決定權。"},
+ {q:"Eve 偷到一張 ID-JAG，但沒有 ai-agent-app 的 client 憑證。她能換到 token 嗎？",o:["能，ID-JAG 就是 token","不能，Resource AS 必須要求 client 認證（或 sender constraint），且 client_id 要對得上","只要在 5 分鐘內就能"],a:1,e:"ID-JAG 是『授權憑證』，不是通行證。出示者必須是它被發給的那個 client。"},
+ {q:"管理員想立刻切斷 AI Agent 的所有跨系統存取，該去哪裡？",o:["逐一登入每個 SaaS 刪 API key","在 IdP 停用該 app（之後的 Token Exchange 全部 access_denied）","等所有 access token 自己過期"],a:1,e:"這就是「一處授權、一處撤銷、一處觀察」。已簽出的 access token 仍依各自壽命失效，所以 ID-JAG 與 token 都要短。"},
+ {q:"ID-JAG 跟 Identity Chaining 的關係最接近哪個？",o:["完全不相關","chaining 是通用骨架，ID-JAG 是為企業 IdP 中介定義的具體 profile","ID-JAG 取代了 Token Exchange"],a:1,e:"ID-JAG 草案自稱建在 identity chaining 之上，仍使用 RFC 8693 與 RFC 7523。"}
+];
+Q.forEach((q,i)=>{
+  const d=document.createElement("div");d.className="q";
+  const t=document.createElement("b");t.textContent=(i+1)+". "+q.q;d.appendChild(t);
+  const o=document.createElement("div");o.className="opts";const fb=document.createElement("div");fb.className="fb";
+  q.o.forEach((x,j)=>{const b=document.createElement("button");b.className="btn";b.style.textAlign="left";b.textContent=x;
+    b.onclick=()=>{fb.textContent=(j===q.a?"✓ 答對了。":"✗ 再想想。")+q.e;fb.style.color=j===q.a?"var(--ok)":"var(--danger)"};o.appendChild(b)});
+  d.appendChild(o);d.appendChild(fb);$("#quiz").appendChild(d);
+});
+</script>
+</body>
+</html>

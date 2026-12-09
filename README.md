@@ -23,3 +23,5 @@
 - [spec_map_explorer.html](./spec_map_explorer.html) — 規格地圖：35 份規格 × 七階矩陣、主線篩選與涵蓋進度
 - [index.html](./index.html) — **總索引頁**：七階梯子導覽、閱讀路徑與主線關聯（建議從這裡開始）
 - [acting_for_a_person_explainer.html](./acting_for_a_person_explainer.html) — Scenario 01：Agent 代表一個人（Device grant / CIBA / PKCE / refresh 輪換 / act 巢狀）
+- [dpop_explainer.html](./dpop_explainer.html) — DPoP 互動實驗室：真的用 WebCrypto 簽 proof、伺服器逐項檢查、扮演攻擊者（RFC 9449，第一次讀者友善）
+- [id_jag_lab.html](./id_jag_lab.html) — ID-JAG 互動實驗室：模擬 IdP 簽發 ID-JAG、Resource AS 逐項驗證與攻擊演練（draft-ietf-oauth-identity-assertion-authz-grant-06，第一次讀者友善）
