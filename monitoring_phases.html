@@ -171,8 +171,9 @@ const EDGES = {
   e3:{from:'GW',to:'API',p:2,label:'② txn 進入',title:'APIM Gateway → 內部 API',
     fields:['txn','sub','decision','reason'],
     items:[
+     ['dev','內部 API 導入 OpenTelemetry，接收 Gateway 傳來的 traceparent，沿用同一個 trace_id，log 帶 trace_id（與階段 1 對 BFF 的要求相同）'],
      ['dev','應用 log 加上 txn，與 trace_id 並列；以 Txn-Token 的 sub 識別使用者，診斷 log 不記明文'],
-     ['dev','對外呼叫用 APIM SDK helper，同時轉送 Txn-Token 與 traceparent'],
+     ['dev','呼叫下游內部 API 時，用 APIM SDK helper 同時轉送 Txn-Token（原樣）與 traceparent'],
      ['tsd','Sidecar 與 APIM SDK 依授權決策事件寫紀錄，拒絕時 reason 用固定代碼（例如 txn_token_missing）'],
      ['tsd','排程程式白名單放行時，事件標示白名單放行與 workload 身分'],
      ['tsd','先以觀察模式（只記錄不拒絕）運行，再開預設拒絕'],
