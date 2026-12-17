@@ -121,6 +121,40 @@
   </section>
   <section class="card panel" id="panel"></section>
 </main>
+<details class="card gaps"><summary>套用 OpenTelemetry 後，怎麼在本機測試</summary>
+<p class="hint">在 plugin 裡下 <code>/opentelemetry:&lt;skill&gt; verify</code> 會帶著做。導入之後、合併之前，先在自己的電腦確認。</p>
+<pre class="ex"># 1. 靜態檢查（只需要 python3）
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/scan_otel.py&quot; &lt;專案目錄&gt;
+
+# 2. 最快：console exporter（確認「有動」；RoadRunner 不可用）
+OTEL_SERVICE_NAME=my-app OTEL_TRACES_EXPORTER=console OTEL_METRICS_EXPORTER=console OTEL_LOGS_EXPORTER=none &lt;原本的啟動指令&gt;
+#   Java：JAVA_TOOL_OPTIONS=-javaagent:./opentelemetry-javaagent.jar　Python：opentelemetry-instrument uvicorn ...
+
+# 3. 對齊平台：本機 collector，span 寫進 otel-output/traces.jsonl
+cp &quot;${CLAUDE_PLUGIN_ROOT}&quot;/templates/local/{docker-compose.otel.yaml,otel-collector.yaml} ./
+mkdir -p otel-output &amp;&amp; docker compose -f docker-compose.otel.yaml up -d
+#   app：OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318（app 在容器內用 http://host.docker.internal:4318）
+
+# 每個 span 的 traceId、所屬服務、名稱、是不是 root
+jq -r &#x27;.resourceSpans[] as $r | ($r.resource.attributes[] | select(.key==&quot;service.name&quot;).value.stringValue) as $svc | $r.scopeSpans[].spans[] | [.traceId,$svc,.name,(if .parentSpanId==&quot;&quot; then &quot;root&quot; else &quot;child&quot; end)] | @tsv&#x27; otel-output/traces.jsonl</pre>
+<div class="sect">對照本文的要求，逐項確認</div>
+<ul>
+<li><b>span 名稱是路由樣板</b>：看 otel-output/traces.jsonl 或 collector console；名稱像 GET /members/{pid}/resumes，不是實際 ID</li>
+<li><b>traceparent 有傳到下一跳</b>：兩個服務送到同一個 collector，各發一次請求；同一個 traceId，下游的 parentSpanId 不是空的</li>
+<li><b>log 的 trace_id 與 span 一致</b>：log 不走 OTLP，trace_id 要由應用程式自己寫進 log；取 log 的值比對 span 的 traceId</li>
+<li><b>BFF 不信任瀏覽器傳入的 traceparent</b>：請求帶 traceparent: 00-aaaa…aaaa-bbbb…bbbb-01；檔案裡不應出現 aaaa… 這個 traceId</li>
+<li><b>BFF 回應帶 X-Trace-Id</b>：curl -i 看回應表頭；值等於 BFF 這筆 trace 的 traceId</li>
+<li><b>憑證類 header 沒進 span</b>：grep -ciE &#x27;authorization|cookie|dpop|txn-token&#x27; otel-output/traces.jsonl，結果為 0</li>
+<li><b>span 沒有 sub（授權元件、內部 API）</b>：列出有 sub 屬性的 span，數量為 0</li>
+<li><b>授權拒絕的 span</b>：有 decision、reason，status 為 ERROR（code 2 或 STATUS_CODE_ERROR）</li>
+</ul>
+<div class="sect">本機測不到的事</div>
+<ul>
+<li>平台 operator 的注入（annotation、sidecar）與 sidecar 之後的 tail sampling，只有部署後才看得到</li>
+<li>取樣結果（拒絕與錯誤的 trace 是否保留）要在部署後的 Tempo 驗證</li>
+<li>部署後在容器內跑 otel_doctor.sh（Python 是 otel_doctor_py.sh）確認設定實際生效</li>
+</ul></details>
+
 <details class="card gaps"><summary>opentelemetry plugin：已補的缺口與仍待處理的事</summary><ul id="gaps"></ul>
 <p class="hint">依 104corp/claude-marketplace 的 opentelemetry plugin 0.9.0 整理。C028 以範例專案測過；其餘內容標「未實測」者，採用前先在 lab 驗證。</p></details>
 
